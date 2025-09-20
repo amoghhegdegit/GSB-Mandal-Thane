@@ -1,0 +1,120 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<MudNavMenu Class="modern-nav">
+    <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="Icons.Material.Filled.Home" Class="nav-item-modern">
+        Home
+    </MudNavLink>
+    
+    <AuthorizeView>
+        <Authorized>
+            <MudNavLink Href="/dashboard" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Dashboard" Class="nav-item-modern">
+                Dashboard
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    
+    <MudNavLink Href="/services" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.RoomService" Class="nav-item-modern">
+        Services
+    </MudNavLink>
+    
+    <AuthorizeView>
+        <Authorized>
+            <MudNavLink Href="/book-service" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.BookOnline">
+                Book Service
+            </MudNavLink>
+            
+            <MudNavLink Href="/my-bookings" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.EventNote">
+                My Bookings
+            </MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    
+    <MudNavLink Href="/blog" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Article">
+        Blog
+    </MudNavLink>
+    
+    <MudNavLink Href="/about" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Info">
+        About
+    </MudNavLink>
+    
+    <MudNavLink Href="/contact" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.ContactMail" Class="nav-item-modern">
+        Contact
+    </MudNavLink>
+    
+    <MudDivider Class="my-2" />
+    
+    <MudNavLink OnClick="ToggleDarkMode" Icon="@(isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" Class="nav-item-modern">
+        @(isDarkMode ? "Light Mode" : "Dark Mode")
+    </MudNavLink>
+    
+    <AuthorizeView Roles="Admin,Manager">
+        <Authorized>
+            <MudNavGroup Text="Admin" Icon="Icons.Material.Filled.AdminPanelSettings" Expanded="false">
+                <MudNavLink Href="/admin/dashboard" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Dashboard">
+                    Dashboard
+                </MudNavLink>
+                
+                <MudNavLink Href="/admin/services" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.RoomService">
+                    Manage Services
+                </MudNavLink>
+                
+                <MudNavLink Href="/admin/bookings" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.BookOnline">
+                    Manage Bookings
+                </MudNavLink>
+                
+                <MudNavLink Href="/admin/users" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.People">
+                    Manage Users
+                </MudNavLink>
+                
+                <MudNavLink Href="/admin/blog" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Article">
+                    Manage Blog
+                </MudNavLink>
+                
+                <MudNavLink Href="/admin/reports" Match="NavLinkMatch.Prefix" Icon="Icons.Material.Filled.Assessment">
+                    Reports
+                </MudNavLink>
+            </MudNavGroup>
+        </Authorized>
+    </AuthorizeView>
+</MudNavMenu>
+
+@code {
+    private string? currentUrl;
+    private bool isDarkMode = false;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Check if dark mode is enabled from localStorage
+            var darkModeState = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "darkMode");
+            isDarkMode = darkModeState == "true";
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleDarkMode()
+    {
+        isDarkMode = !isDarkMode;
+        await JSRuntime.InvokeVoidAsync("darkModeToggle.toggle");
+        StateHasChanged();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = Navigation.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

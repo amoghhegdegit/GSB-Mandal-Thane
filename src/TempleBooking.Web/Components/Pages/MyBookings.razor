@@ -1,0 +1,337 @@
+@page "/my-bookings"
+@attribute [Authorize]
+@inject BookingService BookingService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>My Bookings - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudText Typo="Typo.h4" Class="mb-4">My Bookings</MudText>
+    
+    <!-- Filters -->
+    <MudPaper Class="pa-4 mb-4">
+        <MudGrid AlignItems="Center">
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="selectedStatus" Label="Status" Variant="Variant.Outlined" T="string">
+                    <MudSelectItem Value="@("")">All Statuses</MudSelectItem>
+                    <MudSelectItem Value="@("Pending")">Pending</MudSelectItem>
+                    <MudSelectItem Value="@("Confirmed")">Confirmed</MudSelectItem>
+                    <MudSelectItem Value="@("Completed")">Completed</MudSelectItem>
+                    <MudSelectItem Value="@("Cancelled")">Cancelled</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="fromDate" Label="From Date" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="toDate" Label="To Date" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoadBookings" FullWidth="true">
+                    <MudIcon Icon="Icons.Material.Filled.Search" Class="mr-2" />
+                    Filter
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+    
+    @if (isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mb-4" />
+    }
+    else if (bookings?.Any() == true)
+    {
+        <MudGrid>
+            @foreach (var booking in bookings)
+            {
+                <MudItem xs="12" md="6" lg="4">
+                    <MudCard Class="h-100">
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">@booking.ServiceName</MudText>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    Booking #@booking.Id
+                                </MudText>
+                            </CardHeaderContent>
+                            <CardHeaderActions>
+                                <MudChip Color="@GetStatusColor(booking.Status)" Size="Size.Small">
+                                    @booking.Status
+                                </MudChip>
+                            </CardHeaderActions>
+                        </MudCardHeader>
+                        
+                        <MudCardContent>
+                            <MudGrid>
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.body2">
+                                        <MudIcon Icon="Icons.Material.Filled.CalendarToday" Size="Size.Small" Class="mr-2" />
+                                        @booking.BookingDate.ToString("MMM dd, yyyy")
+                                    </MudText>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.body2">
+                                        <MudIcon Icon="Icons.Material.Filled.AccessTime" Size="Size.Small" Class="mr-2" />
+                                        @booking.BookingTime.ToString(@"hh\:mm")
+                                    </MudText>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.body2">
+                                        <MudIcon Icon="Icons.Material.Filled.AttachMoney" Size="Size.Small" Class="mr-2" />
+                                        ₹@booking.TotalAmount
+                                    </MudText>
+                                </MudItem>
+                                @if (!string.IsNullOrEmpty(booking.SpecialRequests))
+                                {
+                                    <MudItem xs="12">
+                                        <MudText Typo="Typo.caption">
+                                            <strong>Special Requests:</strong> @booking.SpecialRequests
+                                        </MudText>
+                                    </MudItem>
+                                }
+                                @if (!string.IsNullOrEmpty(booking.SpecialRequests))
+                                {
+                                    <MudItem xs="12">
+                                        <MudText Typo="Typo.caption">
+                                            <strong>Special Requests:</strong> @booking.SpecialRequests
+                                        </MudText>
+                                    </MudItem>
+                                }
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        Created: @booking.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                                    </MudText>
+                                </MudItem>
+                            </MudGrid>
+                        </MudCardContent>
+                        
+                        <MudCardActions>
+                            <MudButton Size="Size.Small" 
+                                      Color="Color.Primary" 
+                                      OnClick="@(() => ViewBookingDetails(booking.Id))">
+                                View Details
+                            </MudButton>
+                            
+                            @if (booking.Status == "Pending" || booking.Status == "Confirmed")
+                            {
+                                <MudButton Size="Size.Small" 
+                                          Color="Color.Error" 
+                                          OnClick="@(() => CancelBooking(booking.Id))">
+                                    Cancel
+                                </MudButton>
+                            }
+                            
+                            @if (booking.Status == "Completed" && booking.Rating == null)
+                            {
+                                <MudButton Size="Size.Small" 
+                                          Color="Color.Success" 
+                                          OnClick="@(() => RateBooking(booking))">
+                                    Rate Service
+                                </MudButton>
+                            }
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+        
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <MudPagination Count="totalPages" 
+                          Selected="currentPage" 
+                          SelectedChanged="@OnPageChanged" 
+                          Class="mt-4 d-flex justify-center" />
+        }
+    }
+    else if (!isLoading)
+    {
+        <MudPaper Class="pa-8 text-center">
+            <MudIcon Icon="Icons.Material.Filled.BookmarkBorder" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
+            <MudText Typo="Typo.h6" Class="mb-2">No bookings found</MudText>
+            <MudText Typo="Typo.body1" Class="mb-4">You haven't made any bookings yet.</MudText>
+            <MudButton Variant="Variant.Filled" 
+                      Color="Color.Primary" 
+                      OnClick="@(() => Navigation.NavigateTo("/services"))">
+                Browse Services
+            </MudButton>
+        </MudPaper>
+    }
+</MudContainer>
+
+@code {
+    private List<BookingDto>? bookings;
+    private bool isLoading = true;
+    private int currentPage = 1;
+    private int totalPages = 1;
+    private const int pageSize = 9;
+    
+    private string selectedStatus = "";
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBookings();
+    }
+
+    private async Task LoadBookings()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var request = new BookingSearchRequest
+            {
+                Status = string.IsNullOrEmpty(selectedStatus) ? null : selectedStatus,
+                StartDate = fromDate,
+                EndDate = toDate,
+                Page = currentPage,
+                PageSize = pageSize,
+                SortBy = "BookingDate",
+                SortOrder = "DESC"
+            };
+
+            var response = await BookingService.GetBookingsAsync(request);
+            if (response.Success)
+            {
+                bookings = response.Data;
+                totalPages = (int)Math.Ceiling((double)response.TotalCount / pageSize);
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage ?? "Failed to load bookings", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading bookings: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnPageChanged(int page)
+    {
+        currentPage = page;
+        await LoadBookings();
+    }
+
+    private void ViewBookingDetails(int bookingId)
+    {
+        Navigation.NavigateTo($"/booking-details/{bookingId}");
+    }
+
+    private async Task CancelBooking(int bookingId)
+    {
+        var parameters = new DialogParameters
+        {
+            ["ContentText"] = "Are you sure you want to cancel this booking? This action cannot be undone.",
+            ["ButtonText"] = "Cancel Booking",
+            ["Color"] = Color.Error
+        };
+
+        var dialog = await DialogService.ShowAsync<ConfirmationDialog>("Cancel Booking", parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                var response = await BookingService.CancelBookingAsync(bookingId);
+                if (response.Success)
+                {
+                    Snackbar.Add("Booking cancelled successfully", Severity.Success);
+                    await LoadBookings();
+                }
+                else
+                {
+                    Snackbar.Add(response.ErrorMessage ?? "Failed to cancel booking", Severity.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error cancelling booking: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+
+    private async Task RateBooking(BookingDto booking)
+    {
+        var parameters = new DialogParameters
+        {
+            ["Booking"] = booking
+        };
+
+        var dialog = await DialogService.ShowAsync<RatingDialog>("Rate Service", parameters, new DialogOptions
+        {
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true
+        });
+
+        var result = await dialog.Result;
+        if (!result.Canceled && result.Data is RateBookingRequestDto rating)
+        {
+            try
+            {
+                var response = await BookingService.RateBookingAsync(booking.Id, rating);
+                if (response.Success)
+                {
+                    Snackbar.Add("Thank you for your rating!", Severity.Success);
+                    await LoadBookings();
+                }
+                else
+                {
+                    Snackbar.Add(response.ErrorMessage ?? "Failed to submit rating", Severity.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error submitting rating: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+
+    private Color GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Pending" => Color.Warning,
+            "Confirmed" => Color.Info,
+            "Completed" => Color.Success,
+            "Cancelled" => Color.Error,
+            _ => Color.Default
+        };
+    }
+}
+
+<!-- Confirmation Dialog Component -->
+<MudDialog @ref="confirmDialog" IsVisible="@showConfirmDialog">
+    <DialogContent>
+        <MudText>@confirmMessage</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => CloseConfirmDialog(false))">Cancel</MudButton>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="@(() => CloseConfirmDialog(true))">
+            Confirm
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private MudDialog? confirmDialog;
+    private bool showConfirmDialog = false;
+    private string confirmMessage = "";
+    private TaskCompletionSource<bool>? confirmTaskSource = null;
+
+    private void CloseConfirmDialog(bool confirmed)
+    {
+        showConfirmDialog = false;
+        confirmTaskSource?.SetResult(confirmed);
+    }
+}

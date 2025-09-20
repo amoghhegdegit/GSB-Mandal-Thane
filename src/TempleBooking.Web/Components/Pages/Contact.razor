@@ -1,0 +1,306 @@
+@page "/contact"
+@inject ISnackbar Snackbar
+
+<PageTitle>Contact Us - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <!-- Header -->
+    <MudPaper Class="pa-8 mb-6 text-center" Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <MudText Typo="Typo.h3" Class="mb-4">Contact Us</MudText>
+        <MudText Typo="Typo.h6">
+            We're here to help and answer any questions you might have
+        </MudText>
+    </MudPaper>
+
+    <MudGrid>
+        <!-- Contact Form -->
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-6">
+                <MudText Typo="Typo.h5" Class="mb-4">Send us a Message</MudText>
+                
+                <EditForm Model="@contactForm" OnValidSubmit="@HandleSubmit" FormName="ContactForm">
+                    <DataAnnotationsValidator />
+                    
+                    <MudGrid>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="contactForm.FirstName"
+                                         Label="First Name"
+                                         Variant="Variant.Outlined"
+                                         Required="true"
+                                         For="@(() => contactForm.FirstName)" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="contactForm.LastName"
+                                         Label="Last Name"
+                                         Variant="Variant.Outlined"
+                                         Required="true"
+                                         For="@(() => contactForm.LastName)" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="contactForm.Email"
+                                         Label="Email Address"
+                                         Variant="Variant.Outlined"
+                                         InputType="InputType.Email"
+                                         Required="true"
+                                         For="@(() => contactForm.Email)" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="contactForm.PhoneNumber"
+                                         Label="Phone Number"
+                                         Variant="Variant.Outlined"
+                                         For="@(() => contactForm.PhoneNumber)" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudSelect @bind-Value="contactForm.Subject" 
+                                      Label="Subject" 
+                                      Variant="Variant.Outlined"
+                                      Required="true"
+                                      For="@(() => contactForm.Subject)">
+                                <MudSelectItem Value="@("General Inquiry")">General Inquiry</MudSelectItem>
+                                <MudSelectItem Value="@("Service Booking")">Service Booking</MudSelectItem>
+                                <MudSelectItem Value="@("Event Planning")">Event Planning</MudSelectItem>
+                                <MudSelectItem Value="@("Donation")">Donation</MudSelectItem>
+                                <MudSelectItem Value="@("Volunteer")">Volunteer Opportunities</MudSelectItem>
+                                <MudSelectItem Value="@("Technical Support")">Technical Support</MudSelectItem>
+                                <MudSelectItem Value="@("Feedback")">Feedback</MudSelectItem>
+                                <MudSelectItem Value="@("Other")">Other</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="contactForm.Message"
+                                         Label="Message"
+                                         Variant="Variant.Outlined"
+                                         Lines="6"
+                                         Required="true"
+                                         For="@(() => contactForm.Message)" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudCheckBox @bind-Checked="contactForm.AgreeToContact"
+                                        Label="I agree to be contacted regarding my inquiry"
+                                        Color="Color.Primary"
+                                        Required="true"
+                                        For="@(() => contactForm.AgreeToContact)" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudButton ButtonType="ButtonType.Submit"
+                                      Variant="Variant.Filled"
+                                      Color="Color.Primary"
+                                      Size="Size.Large"
+                                      Disabled="@isSubmitting"
+                                      FullWidth="true">
+                                @if (isSubmitting)
+                                {
+                                    <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                                    <span class="ml-2">Sending Message...</span>
+                                }
+                                else
+                                {
+                                    <MudIcon Icon="Icons.Material.Filled.Send" Class="mr-2" />
+                                    <span>Send Message</span>
+                                }
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                </EditForm>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Contact Information -->
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-6 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Contact Information</MudText>
+                
+                <MudList>
+                    <MudListItem Icon="Icons.Material.Filled.LocationOn" IconColor="Color.Primary">
+                        <div>
+                            <MudText Typo="Typo.body1"><strong>Address</strong></MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                123 Temple Street<br />
+                                Sacred City, State 12345<br />
+                                India
+                            </MudText>
+                        </div>
+                    </MudListItem>
+                    
+                    <MudListItem Icon="Icons.Material.Filled.Phone" IconColor="Color.Primary">
+                        <div>
+                            <MudText Typo="Typo.body1"><strong>Phone</strong></MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                +91 98765 43210
+                            </MudText>
+                        </div>
+                    </MudListItem>
+                    
+                    <MudListItem Icon="Icons.Material.Filled.Email" IconColor="Color.Primary">
+                        <div>
+                            <MudText Typo="Typo.body1"><strong>Email</strong></MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                info@templebooking.com
+                            </MudText>
+                        </div>
+                    </MudListItem>
+                    
+                    <MudListItem Icon="Icons.Material.Filled.AccessTime" IconColor="Color.Primary">
+                        <div>
+                            <MudText Typo="Typo.body1"><strong>Office Hours</strong></MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Monday - Friday: 9:00 AM - 6:00 PM<br />
+                                Saturday: 9:00 AM - 4:00 PM<br />
+                                Sunday: 10:00 AM - 2:00 PM
+                            </MudText>
+                        </div>
+                    </MudListItem>
+                </MudList>
+            </MudPaper>
+
+            <!-- Emergency Contact -->
+            <MudPaper Class="pa-6 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-3">Emergency Contact</MudText>
+                <MudAlert Severity="Severity.Warning">
+                    <MudText Typo="Typo.body2">
+                        <strong>24/7 Emergency Line:</strong><br />
+                        +91 98765 43211<br />
+                        For urgent temple matters only
+                    </MudText>
+                </MudAlert>
+            </MudPaper>
+
+            <!-- Social Media -->
+            <MudPaper Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-3">Follow Us</MudText>
+                <MudText Typo="Typo.body2" Class="mb-3">
+                    Stay connected with our temple community
+                </MudText>
+                <div class="d-flex gap-2">
+                    <MudIconButton Icon="Icons.Custom.Brands.Facebook" 
+                                  Color="Color.Primary" 
+                                  Size="Size.Large" />
+                    <MudIconButton Icon="Icons.Custom.Brands.Twitter" 
+                                  Color="Color.Primary" 
+                                  Size="Size.Large" />
+                    <MudIconButton Icon="Icons.Custom.Brands.Instagram" 
+                                  Color="Color.Primary" 
+                                  Size="Size.Large" />
+                    <MudIconButton Icon="Icons.Custom.Brands.YouTube" 
+                                  Color="Color.Primary" 
+                                  Size="Size.Large" />
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <!-- FAQ Section -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6">
+                <MudText Typo="Typo.h5" Class="mb-4">Frequently Asked Questions</MudText>
+                
+                <MudExpansionPanels>
+                    <MudExpansionPanel Text="How do I book a service?">
+                        <div class="pa-4">
+                            <MudText Typo="Typo.body1">
+                                You can book services online through our website by creating an account and 
+                                selecting your preferred service, date, and time. You can also call us directly 
+                                or visit the temple office during business hours.
+                            </MudText>
+                        </div>
+                    </MudExpansionPanel>
+                    
+                    <MudExpansionPanel Text="What are the temple visiting hours?">
+                        <div class="pa-4">
+                            <MudText Typo="Typo.body1">
+                                The temple is open daily from 5:00 AM to 8:00 PM. Morning prayers are from 
+                                5:00 AM to 8:00 AM, general darshan from 8:00 AM to 12:00 PM, and evening 
+                                prayers from 4:00 PM to 8:00 PM. There's a break from 12:00 PM to 4:00 PM.
+                            </MudText>
+                        </div>
+                    </MudExpansionPanel>
+                    
+                    <MudExpansionPanel Text="Is parking available?">
+                        <div class="pa-4">
+                            <MudText Typo="Typo.body1">
+                                Yes, we provide free parking for all visitors. The parking area is located 
+                                adjacent to the temple complex and is available during all temple hours.
+                            </MudText>
+                        </div>
+                    </MudExpansionPanel>
+                    
+                    <MudExpansionPanel Text="Can I cancel or reschedule my booking?">
+                        <div class="pa-4">
+                            <MudText Typo="Typo.body1">
+                                Yes, you can cancel or reschedule your booking up to 24 hours before the 
+                                scheduled time through your account dashboard or by contacting us directly. 
+                                Cancellations made less than 24 hours in advance may be subject to a fee.
+                            </MudText>
+                        </div>
+                    </MudExpansionPanel>
+                    
+                    <MudExpansionPanel Text="Do you offer special services for festivals?">
+                        <div class="pa-4">
+                            <MudText Typo="Typo.body1">
+                                Yes, we offer special services and celebrations for all major festivals. 
+                                These are announced in advance on our website and social media channels. 
+                                Some festival services may require advance booking due to high demand.
+                            </MudText>
+                        </div>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private ContactFormModel contactForm = new();
+    private bool isSubmitting = false;
+
+    private async Task HandleSubmit()
+    {
+        isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            // Simulate form submission
+            await Task.Delay(2000);
+            
+            Snackbar.Add("Thank you for your message! We'll get back to you within 24 hours.", Severity.Success);
+            
+            // Reset form
+            contactForm = new ContactFormModel();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error sending message: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    public class ContactFormModel
+    {
+        [Required(ErrorMessage = "First name is required")]
+        public string FirstName { get; set; } = "";
+
+        [Required(ErrorMessage = "Last name is required")]
+        public string LastName { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address")]
+        public string Email { get; set; } = "";
+
+        [Phone(ErrorMessage = "Please enter a valid phone number")]
+        public string? PhoneNumber { get; set; }
+
+        [Required(ErrorMessage = "Please select a subject")]
+        public string Subject { get; set; } = "";
+
+        [Required(ErrorMessage = "Message is required")]
+        [MinLength(10, ErrorMessage = "Message must be at least 10 characters long")]
+        public string Message { get; set; } = "";
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "You must agree to be contacted")]
+        public bool AgreeToContact { get; set; } = false;
+    }
+}

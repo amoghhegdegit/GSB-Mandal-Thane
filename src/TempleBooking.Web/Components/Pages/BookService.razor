@@ -1,0 +1,413 @@
+@page "/book-service"
+@page "/book-service/{ServiceId:int}"
+@attribute [Authorize]
+@inject ServiceManagementService ServiceService
+@inject BookingService BookingService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Book Service - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    @if (isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mb-4" />
+    }
+    else if (selectedService != null)
+    {
+        <MudGrid>
+            <!-- Service Details -->
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4 mb-4">
+                    <MudText Typo="Typo.h4" Class="mb-4">@selectedService.Name</MudText>
+                    
+                    @if (!string.IsNullOrEmpty(selectedService.ImageUrl))
+                    {
+                        <MudImage Src="@selectedService.ImageUrl" Alt="@selectedService.Name" Class="mb-4" Style="width: 100%; max-height: 300px; object-fit: cover;" />
+                    }
+                    
+                    <MudText Typo="Typo.body1" Class="mb-4">@selectedService.Description</MudText>
+                    
+                    <MudGrid>
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.subtitle1"><strong>Category:</strong></MudText>
+                            <MudChip Color="Color.Primary" Size="Size.Small">@selectedService.Category</MudChip>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.subtitle1"><strong>Duration:</strong></MudText>
+                            <MudText Typo="Typo.body2">@selectedService.Duration minutes</MudText>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.subtitle1"><strong>Price:</strong></MudText>
+                            <MudText Typo="Typo.h6" Color="Color.Success">₹@selectedService.Price</MudText>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.subtitle1"><strong>Available Time:</strong></MudText>
+                            <MudText Typo="Typo.body2">@selectedService.StartTime.ToString(@"hh\:mm") - @selectedService.EndTime.ToString(@"hh\:mm")</MudText>
+                        </MudItem>
+                    </MudGrid>
+                    
+                    @if (!string.IsNullOrEmpty(selectedService.Requirements))
+                    {
+                        <MudText Typo="Typo.subtitle1" Class="mt-4"><strong>Requirements:</strong></MudText>
+                        <MudText Typo="Typo.body2">@selectedService.Requirements</MudText>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(selectedService.Benefits))
+                    {
+                        <MudText Typo="Typo.subtitle1" Class="mt-4"><strong>Benefits:</strong></MudText>
+                        <MudText Typo="Typo.body2">@selectedService.Benefits</MudText>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(selectedService.SpecialInstructions))
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mt-4">
+                            <strong>Special Instructions:</strong> @selectedService.SpecialInstructions
+                        </MudAlert>
+                    }
+                </MudPaper>
+            </MudItem>
+            
+            <!-- Booking Form -->
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4">
+                    <MudText Typo="Typo.h5" Class="mb-4">Book This Service</MudText>
+                    
+                    @if (!selectedService.IsAvailable)
+                    {
+                        <MudAlert Severity="Severity.Warning" Class="mb-4">
+                            This service is currently unavailable for booking.
+                        </MudAlert>
+                    }
+                    else
+                    {
+                        <EditForm Model="@bookingModel" OnValidSubmit="@HandleBooking" FormName="BookingForm">
+                            <DataAnnotationsValidator />
+                            
+                            <MudGrid>
+                                <MudItem xs="12">
+                                    <MudDatePicker Value="bookingModel.BookingDate"
+                                                  Label="Select Date"
+                                                  Variant="Variant.Outlined"
+                                                  MinDate="@DateTime.Today"
+                                                  MaxDate="@DateTime.Today.AddMonths(3)"
+                                                  Required="true"
+                                                  For="@(() => bookingModel.BookingDate)"
+                                                  DateChanged="@OnDateChanged" />
+                                </MudItem>
+                                
+                                <MudItem xs="12">
+                                    <MudTimePicker Value="bookingModel.BookingTime"
+                                                  Label="Select Time"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  For="@(() => bookingModel.BookingTime)"
+                                                  TimeChanged="@OnTimeChanged" />
+                                </MudItem>
+                                
+                                @if (availabilityInfo != null)
+                                {
+                                    <MudItem xs="12">
+                                        @if (availabilityInfo.IsAvailable)
+                                        {
+                                            <MudAlert Severity="Severity.Success">
+                                                Available! @availabilityInfo.RemainingSlots slots remaining for this time.
+                                            </MudAlert>
+                                        }
+                                        else
+                                        {
+                                            <MudAlert Severity="Severity.Error">
+                                                @availabilityInfo.Message
+                                            </MudAlert>
+                                        }
+                                    </MudItem>
+                                }
+                                
+                                <MudItem xs="12">
+                                    <MudTextField @bind-Value="bookingModel.SpecialRequests"
+                                                 Label="Special Requests (Optional)"
+                                                 Variant="Variant.Outlined"
+                                                 Lines="3"
+                                                 For="@(() => bookingModel.SpecialRequests)" />
+                                </MudItem>
+                                
+                                <!-- Booking Summary -->
+                                <MudItem xs="12">
+                                    <MudDivider Class="my-4" />
+                                    <MudText Typo="Typo.h6" Class="mb-2">Booking Summary</MudText>
+                                    <MudGrid>
+                                        <MudItem xs="8">
+                                            <MudText Typo="Typo.body2">Service:</MudText>
+                                        </MudItem>
+                                        <MudItem xs="4" Class="text-right">
+                                            <MudText Typo="Typo.body2">@selectedService.Name</MudText>
+                                        </MudItem>
+                                        <MudItem xs="8">
+                                            <MudText Typo="Typo.body2">Date & Time:</MudText>
+                                        </MudItem>
+                                        <MudItem xs="4" Class="text-right">
+                                            <MudText Typo="Typo.body2">
+                                                @if (bookingModel.BookingDate.HasValue && bookingModel.BookingTime.HasValue)
+                                                {
+                                                    @($"{bookingModel.BookingDate.Value:MMM dd, yyyy} at {bookingModel.BookingTime.Value:hh\\:mm}")
+                                                }
+                                                else
+                                                {
+                                                    <span>Not selected</span>
+                                                }
+                                            </MudText>
+                                        </MudItem>
+                                        <MudItem xs="8">
+                                            <MudText Typo="Typo.subtitle1"><strong>Total Amount:</strong></MudText>
+                                        </MudItem>
+                                        <MudItem xs="4" Class="text-right">
+                                            <MudText Typo="Typo.h6" Color="Color.Success"><strong>₹@selectedService.Price</strong></MudText>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudItem>
+                                
+                                <MudItem xs="12">
+                                    <MudButton ButtonType="ButtonType.Submit"
+                                              Variant="Variant.Filled"
+                                              Color="Color.Primary"
+                                              FullWidth="true"
+                                              Size="Size.Large"
+                                              Disabled="@(isBooking || !IsBookingValid())">
+                                        @if (isBooking)
+                                        {
+                                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                                            <span class="ml-2">Processing Booking...</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Confirm Booking</span>
+                                        }
+                                    </MudButton>
+                                </MudItem>
+                            </MudGrid>
+                        </EditForm>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+    else if (!isLoading)
+    {
+        <!-- Service Selection -->
+        <MudText Typo="Typo.h4" Class="mb-4">Select a Service to Book</MudText>
+        
+        @if (services?.Any() == true)
+        {
+            <MudGrid>
+                @foreach (var service in services)
+                {
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudCard Class="h-100">
+                            @if (!string.IsNullOrEmpty(service.ImageUrl))
+                            {
+                                <MudCardMedia Image="@service.ImageUrl" Height="200" />
+                            }
+                            <MudCardContent>
+                                <MudText Typo="Typo.h6">@service.Name</MudText>
+                                <MudText Typo="Typo.body2" Class="mb-2">@service.Description</MudText>
+                                <MudChip Color="Color.Primary" Size="Size.Small">@service.Category</MudChip>
+                                <MudText Typo="Typo.h6" Color="Color.Success" Class="mt-2">₹@service.Price</MudText>
+                            </MudCardContent>
+                            <MudCardActions>
+                                <MudButton Variant="Variant.Filled" 
+                                          Color="Color.Primary" 
+                                          OnClick="@(() => SelectService(service.Id))"
+                                          Disabled="@(!service.IsAvailable)">
+                                    @(service.IsAvailable ? "Book This Service" : "Unavailable")
+                                </MudButton>
+                            </MudCardActions>
+                        </MudCard>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+        else
+        {
+            <MudPaper Class="pa-8 text-center">
+                <MudIcon Icon="Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
+                <MudText Typo="Typo.h6" Class="mb-2">No services available</MudText>
+                <MudText Typo="Typo.body1">Please check back later or contact us for assistance.</MudText>
+            </MudPaper>
+        }
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public int? ServiceId { get; set; }
+
+    private ServiceDto? selectedService;
+    private List<ServiceDto>? services;
+    private ServiceAvailabilityResponseDto? availabilityInfo;
+    private BookingModel bookingModel = new();
+    private bool isLoading = true;
+    private bool isBooking = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ServiceId.HasValue)
+        {
+            await LoadService(ServiceId.Value);
+        }
+        else
+        {
+            await LoadAvailableServices();
+        }
+    }
+
+    private async Task LoadService(int serviceId)
+    {
+        try
+        {
+            var response = await ServiceService.GetServiceAsync(serviceId);
+            if (response.Success)
+            {
+                selectedService = response.Data;
+                bookingModel.ServiceId = serviceId;
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage ?? "Service not found", Severity.Error);
+                Navigation.NavigateTo("/services");
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading service: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadAvailableServices()
+    {
+        try
+        {
+            var request = new ServiceSearchRequest
+            {
+                IsAvailable = true,
+                PageSize = 50
+            };
+
+            var response = await ServiceService.GetServicesAsync(request);
+            if (response.Success)
+            {
+                services = response.Data;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading services: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void SelectService(int serviceId)
+    {
+        Navigation.NavigateTo($"/book-service/{serviceId}");
+    }
+
+    private async Task OnDateChanged(DateTime? date)
+    {
+        bookingModel.BookingDate = date;
+        if (date.HasValue && selectedService != null)
+        {
+            await CheckAvailability();
+        }
+    }
+
+    private async Task OnTimeChanged(TimeSpan? time)
+    {
+        bookingModel.BookingTime = time;
+        if (time.HasValue && selectedService != null && bookingModel.BookingDate.HasValue)
+        {
+            await CheckAvailability();
+        }
+    }
+
+    private async Task CheckAvailability()
+    {
+        if (selectedService == null || !bookingModel.BookingDate.HasValue) return;
+
+        try
+        {
+            var response = await ServiceService.CheckAvailabilityAsync(selectedService.Id, bookingModel.BookingDate.Value);
+            if (response.Success)
+            {
+                availabilityInfo = response.Data;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error checking availability: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task HandleBooking()
+    {
+        if (selectedService == null || !IsBookingValid()) return;
+
+        isBooking = true;
+        StateHasChanged();
+
+        try
+        {
+            var request = new CreateBookingRequestDto
+            {
+                ServiceId = selectedService.Id,
+                BookingDate = bookingModel.BookingDate!.Value,
+                BookingTime = bookingModel.BookingTime!.Value,
+                SpecialRequests = bookingModel.SpecialRequests
+            };
+
+            var response = await BookingService.CreateBookingAsync(request);
+            if (response.Success)
+            {
+                Snackbar.Add("Booking created successfully!", Severity.Success);
+                Navigation.NavigateTo("/my-bookings");
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage ?? "Failed to create booking", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error creating booking: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isBooking = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool IsBookingValid()
+    {
+        return bookingModel.BookingDate.HasValue && 
+               bookingModel.BookingTime.HasValue && 
+               availabilityInfo?.IsAvailable == true;
+    }
+
+    public class BookingModel
+    {
+        public int ServiceId { get; set; }
+        
+        [Required(ErrorMessage = "Please select a date")]
+        public DateTime? BookingDate { get; set; }
+        
+        [Required(ErrorMessage = "Please select a time")]
+        public TimeSpan? BookingTime { get; set; }
+        
+        public string? SpecialRequests { get; set; }
+    }
+}

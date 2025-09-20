@@ -1,0 +1,472 @@
+@using MudBlazor
+@inject IJSRuntime JSRuntime
+@inject ISnackbar Snackbar
+
+<MudCard Elevation="4" Class="calendar-modern">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <div class="d-flex justify-space-between align-center">
+                <MudText Typo="Typo.h6">
+                    <MudIcon Icon="Icons.Material.Filled.CalendarMonth" Class="mr-2" />
+                    @currentDate.ToString("MMMM yyyy")
+                </MudText>
+                <div>
+                    <MudIconButton Icon="Icons.Material.Filled.ChevronLeft" 
+                                   OnClick="PreviousMonth" 
+                                   Size="Size.Small" />
+                    <MudButton Variant="Variant.Text" 
+                               OnClick="GoToToday" 
+                               Size="Size.Small">
+                        Today
+                    </MudButton>
+                    <MudIconButton Icon="Icons.Material.Filled.ChevronRight" 
+                                   OnClick="NextMonth" 
+                                   Size="Size.Small" />
+                </div>
+            </div>
+        </CardHeaderContent>
+    </MudCardHeader>
+    
+    <MudCardContent>
+        <!-- Calendar Header -->
+        <MudGrid Class="mb-2">
+            @foreach (var day in dayNames)
+            {
+                <MudItem xs="12/7" Class="text-center">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@day</MudText>
+                </MudItem>
+            }
+        </MudGrid>
+        
+        <!-- Calendar Days -->
+        <MudGrid Spacing="1">
+            @foreach (var week in calendarWeeks)
+            {
+                @foreach (var day in week)
+                {
+                    <MudItem xs="12/7" Class="pa-1">
+                        <div class="calendar-day @GetDayClass(day)" 
+                             @onclick="() => SelectDate(day)"
+                             @ondrop="@((DragEventArgs e) => OnDrop(e, day))"
+                             @ondragover="@((DragEventArgs e) => OnDragOver(e))"
+                             @ondragenter="@((DragEventArgs e) => OnDragEnter(e))">
+                            
+                            <div class="day-number">
+                                @day.Day
+                            </div>
+                            
+                            @if (GetBookingsForDate(day).Any())
+                            {
+                                <div class="bookings-container">
+                                    @foreach (var booking in GetBookingsForDate(day).Take(3))
+                                    {
+                                        <div class="booking-item @GetBookingClass(booking.Status)"
+                                             draggable="true"
+                                             @ondragstart="@((DragEventArgs e) => OnDragStart(e, booking))"
+                                             @onclick:stopPropagation="true"
+                                             title="@($"{booking.ServiceName} - {booking.Time}")">
+                                            <MudText Typo="Typo.caption" Class="booking-text">
+                                                @booking.ServiceName.Substring(0, Math.Min(booking.ServiceName.Length, 10))@(booking.ServiceName.Length > 10 ? "..." : "")
+                                            </MudText>
+                                        </div>
+                                    }
+                                    @if (GetBookingsForDate(day).Count() > 3)
+                                    {
+                                        <div class="more-bookings">
+                                            <MudText Typo="Typo.caption">+@(GetBookingsForDate(day).Count() - 3) more</MudText>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            
+                            @if (day == selectedDate)
+                            {
+                                <div class="selected-indicator"></div>
+                            }
+                        </div>
+                    </MudItem>
+                }
+            }
+        </MudGrid>
+        
+        <!-- Quick Add Button -->
+        @if (selectedDate.HasValue)
+        {
+            <div class="mt-4">
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary" 
+                           StartIcon="Icons.Material.Filled.Add"
+                           OnClick="QuickAddBooking"
+                           Class="btn-modern">
+                    Add Booking for @selectedDate.Value.ToString("MMM dd")
+                </MudButton>
+            </div>
+        }
+    </MudCardContent>
+</MudCard>
+
+<!-- Booking Details Dialog -->
+<MudDialog @bind-IsVisible="showBookingDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="Icons.Material.Filled.Event" Class="mr-3" />
+            Booking Details
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (selectedBooking != null)
+        {
+            <MudStack Spacing="3">
+                <MudTextField @bind-Value="selectedBooking.ServiceName" 
+                              Label="Service Name" 
+                              Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="selectedBooking.Time" 
+                              Label="Time" 
+                              Variant="Variant.Outlined" />
+                <MudSelect @bind-Value="selectedBooking.Status" 
+                           Label="Status" 
+                           Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("Pending")">Pending</MudSelectItem>
+                    <MudSelectItem Value="@("Confirmed")">Confirmed</MudSelectItem>
+                    <MudSelectItem Value="@("Completed")">Completed</MudSelectItem>
+                    <MudSelectItem Value="@("Cancelled")">Cancelled</MudSelectItem>
+                </MudSelect>
+                <MudTextField @bind-Value="selectedBooking.Notes" 
+                              Label="Notes" 
+                              Lines="3" 
+                              Variant="Variant.Outlined" />
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseDialog">Cancel</MudButton>
+        <MudButton Color="Color.Error" 
+                   Variant="Variant.Filled" 
+                   OnClick="DeleteBooking"
+                   StartIcon="Icons.Material.Filled.Delete">
+            Delete
+        </MudButton>
+        <MudButton Color="Color.Primary" 
+                   Variant="Variant.Filled" 
+                   OnClick="SaveBooking"
+                   StartIcon="Icons.Material.Filled.Save">
+            Save
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+<style>
+    .calendar-day {
+        min-height: 80px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 4px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.2s ease;
+        background: white;
+    }
+    
+    .calendar-day:hover {
+        background-color: rgba(103, 126, 234, 0.05);
+        transform: scale(1.02);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .calendar-day.selected {
+        background: linear-gradient(135deg, rgba(103, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-color: #667eea;
+    }
+    
+    .calendar-day.other-month {
+        opacity: 0.3;
+    }
+    
+    .calendar-day.today {
+        border-color: #667eea;
+        background: linear-gradient(135deg, rgba(103, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    }
+    
+    .day-number {
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #333;
+    }
+    
+    .bookings-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .booking-item {
+        background: #667eea;
+        color: white;
+        border-radius: 4px;
+        padding: 2px 4px;
+        font-size: 10px;
+        cursor: grab;
+        transition: all 0.2s ease;
+    }
+    
+    .booking-item:hover {
+        transform: scale(1.05);
+        box-shadow: 0 2px 8px rgba(103, 126, 234, 0.3);
+    }
+    
+    .booking-item:active {
+        cursor: grabbing;
+    }
+    
+    .booking-item.confirmed {
+        background: #4caf50;
+    }
+    
+    .booking-item.pending {
+        background: #ff9800;
+    }
+    
+    .booking-item.completed {
+        background: #2196f3;
+    }
+    
+    .booking-item.cancelled {
+        background: #f44336;
+    }
+    
+    .booking-text {
+        line-height: 1.2;
+        font-size: 10px !important;
+    }
+    
+    .more-bookings {
+        background: rgba(0,0,0,0.1);
+        color: #666;
+        border-radius: 4px;
+        padding: 2px 4px;
+        font-size: 9px;
+        text-align: center;
+    }
+    
+    .selected-indicator {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+    }
+    
+    .calendar-day.drag-over {
+        background: rgba(103, 126, 234, 0.1);
+        border-color: #667eea;
+        border-style: dashed;
+    }
+    
+    .dark-mode .calendar-day {
+        background: #2d2d2d;
+        border-color: #444;
+        color: white;
+    }
+    
+    .dark-mode .day-number {
+        color: white;
+    }
+    
+    .dark-mode .calendar-day:hover {
+        background-color: rgba(103, 126, 234, 0.1);
+    }
+</style>
+
+@code {
+    [Parameter] public List<CalendarBooking> Bookings { get; set; } = new();
+    [Parameter] public EventCallback<CalendarBooking> OnBookingChanged { get; set; }
+    [Parameter] public EventCallback<DateTime> OnDateSelected { get; set; }
+    
+    private DateTime currentDate = DateTime.Now;
+    private DateTime? selectedDate;
+    private List<List<DateTime>> calendarWeeks = new();
+    private readonly string[] dayNames = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+    
+    private bool showBookingDialog = false;
+    private CalendarBooking? selectedBooking;
+    private CalendarBooking? draggedBooking;
+    
+    private readonly DialogOptions dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Small,
+        FullWidth = true,
+        CloseButton = true
+    };
+    
+    protected override void OnInitialized()
+    {
+        GenerateCalendar();
+    }
+    
+    protected override void OnParametersSet()
+    {
+        GenerateCalendar();
+    }
+    
+    private void GenerateCalendar()
+    {
+        calendarWeeks.Clear();
+        var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+        var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+        
+        var startDate = firstDayOfMonth.AddDays(-(int)firstDayOfMonth.DayOfWeek);
+        var endDate = lastDayOfMonth.AddDays(6 - (int)lastDayOfMonth.DayOfWeek);
+        
+        var currentWeek = new List<DateTime>();
+        for (var date = startDate; date <= endDate; date = date.AddDays(1))
+        {
+            currentWeek.Add(date);
+            if (currentWeek.Count == 7)
+            {
+                calendarWeeks.Add(new List<DateTime>(currentWeek));
+                currentWeek.Clear();
+            }
+        }
+    }
+    
+    private void PreviousMonth()
+    {
+        currentDate = currentDate.AddMonths(-1);
+        GenerateCalendar();
+    }
+    
+    private void NextMonth()
+    {
+        currentDate = currentDate.AddMonths(1);
+        GenerateCalendar();
+    }
+    
+    private void GoToToday()
+    {
+        currentDate = DateTime.Now;
+        selectedDate = DateTime.Today;
+        GenerateCalendar();
+    }
+    
+    private async Task SelectDate(DateTime date)
+    {
+        selectedDate = date;
+        await OnDateSelected.InvokeAsync(date);
+        StateHasChanged();
+    }
+    
+    private string GetDayClass(DateTime date)
+    {
+        var classes = new List<string>();
+        
+        if (date.Month != currentDate.Month)
+            classes.Add("other-month");
+            
+        if (date.Date == DateTime.Today)
+            classes.Add("today");
+            
+        if (date == selectedDate)
+            classes.Add("selected");
+            
+        return string.Join(" ", classes);
+    }
+    
+    private IEnumerable<CalendarBooking> GetBookingsForDate(DateTime date)
+    {
+        return Bookings.Where(b => b.Date.Date == date.Date).OrderBy(b => b.Time);
+    }
+    
+    private string GetBookingClass(string status)
+    {
+        return status.ToLower();
+    }
+    
+    private async Task QuickAddBooking()
+    {
+        if (!selectedDate.HasValue) return;
+        
+        selectedBooking = new CalendarBooking
+        {
+            Id = Guid.NewGuid().ToString(),
+            Date = selectedDate.Value,
+            Time = "09:00",
+            ServiceName = "New Booking",
+            Status = "Pending",
+            Notes = ""
+        };
+        
+        showBookingDialog = true;
+    }
+    
+    private void OnDragStart(DragEventArgs e, CalendarBooking booking)
+    {
+        draggedBooking = booking;
+        e.DataTransfer.EffectAllowed = "move";
+    }
+    
+    private void OnDragOver(DragEventArgs e)
+    {
+        // Drag over handling - no preventDefault needed in Blazor
+        e.DataTransfer.DropEffect = "move";
+    }
+    
+    private void OnDragEnter(DragEventArgs e)
+    {
+        // Drag enter handling - no preventDefault needed in Blazor
+    }
+    
+    private async Task OnDrop(DragEventArgs e, DateTime targetDate)
+    {
+        // Drop handling - no preventDefault needed in Blazor
+        
+        if (draggedBooking != null)
+        {
+            draggedBooking.Date = targetDate;
+            await OnBookingChanged.InvokeAsync(draggedBooking);
+            draggedBooking = null;
+            StateHasChanged();
+            
+            Snackbar.Add($"Booking moved to {targetDate:MMM dd}", Severity.Success);
+        }
+    }
+    
+    private async Task SaveBooking()
+    {
+        if (selectedBooking != null)
+        {
+            await OnBookingChanged.InvokeAsync(selectedBooking);
+            Snackbar.Add("Booking saved successfully", Severity.Success);
+        }
+        CloseDialog();
+    }
+    
+    private async Task DeleteBooking()
+    {
+        if (selectedBooking != null)
+        {
+            selectedBooking.Status = "Deleted";
+            await OnBookingChanged.InvokeAsync(selectedBooking);
+            Snackbar.Add("Booking deleted", Severity.Info);
+        }
+        CloseDialog();
+    }
+    
+    private void CloseDialog()
+    {
+        showBookingDialog = false;
+        selectedBooking = null;
+    }
+    
+    public class CalendarBooking
+    {
+        public string Id { get; set; } = "";
+        public DateTime Date { get; set; }
+        public string Time { get; set; } = "";
+        public string ServiceName { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string Notes { get; set; } = "";
+        public string UserName { get; set; } = "";
+    }
+}

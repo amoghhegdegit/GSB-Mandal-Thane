@@ -1,0 +1,467 @@
+@page "/services"
+@page "/services/{CategoryFilter?}"
+@inject ServiceManagementService ServiceService
+@inject ISnackbar Snackbar
+
+<PageTitle>Services - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="animate__animated animate__fadeIn">
+    <div class="page-header mb-6">
+        <MudText Typo="Typo.h3" Class="mb-2" Color="Color.Primary">
+            <MudIcon Icon="Icons.Material.Filled.RoomService" Class="mr-3" />
+            Our Services
+        </MudText>
+        <MudText Typo="Typo.subtitle1" Color="Color.Secondary">
+            Discover and book our spiritual services with ease
+        </MudText>
+    </div>
+    
+    <!-- Enhanced Search Component -->
+    <ServiceSearch OnFiltersChanged="OnFiltersChanged" />
+
+    <!-- Loading Animation -->
+    @if (isLoading)
+    {
+        <LoadingAnimations LoadingType="LoadingAnimations.LoadingAnimationType.CardLoading" 
+                          CardCount="8" />
+    }
+
+    <!-- Services Grid -->
+    @if (services?.Any() == true)
+    {
+        <MudGrid Spacing="4">
+            @foreach (var service in services)
+            {
+                <MudItem xs="12" sm="6" md="4" lg="3" Class="animate__animated animate__fadeInUp">
+                    <MudCard Class="h-100 modern-card service-card" Elevation="4">
+                        <div class="card-image-container">
+                            @if (!string.IsNullOrEmpty(service.ImageUrl))
+                            {
+                                <MudCardMedia Image="@service.ImageUrl" Height="200" Class="service-image" />
+                            }
+                            else
+                            {
+                                <div class="service-image-placeholder">
+                                    <MudIcon Icon="Icons.Material.Filled.RoomService" Size="Size.Large" />
+                                </div>
+                            }
+                            
+                            <!-- Service Badge -->
+                            @if (service.IsPopular)
+                            {
+                                <div class="service-badge popular-badge">
+                                    <MudIcon Icon="Icons.Material.Filled.TrendingUp" Size="Size.Small" />
+                                    Popular
+                                </div>
+                            }
+                            @if (service.IsNew)
+                            {
+                                <div class="service-badge new-badge">
+                                    <MudIcon Icon="Icons.Material.Filled.NewReleases" Size="Size.Small" />
+                                    New
+                                </div>
+                            }
+                        </div>
+                        
+                        <MudCardContent Class="service-content">
+                            <MudText Typo="Typo.h6" Class="mb-2 service-title">@service.Name</MudText>
+                            <MudText Typo="Typo.body2" Class="mb-3 service-description">
+                                @service.Description
+                            </MudText>
+                            
+                            <div class="service-meta mb-3">
+                                <MudChip Color="Color.Primary" 
+                                         Size="Size.Small" 
+                                         Class="service-category-chip">
+                                    @service.Category
+                                </MudChip>
+                                <MudChip Color="Color.Secondary" 
+                                         Size="Size.Small" 
+                                         Variant="Variant.Outlined"
+                                         Class="ml-2">
+                                    <MudIcon Icon="Icons.Material.Filled.Schedule" Size="Size.Small" Class="mr-1" />
+                                    @service.Duration min
+                                </MudChip>
+                            </div>
+                            
+                            <div class="service-details mb-3">
+                                <div class="d-flex justify-space-between align-center">
+                                    <div class="service-price">
+                                        <MudText Typo="Typo.h6" Color="Color.Success" Class="price-text">
+                                            ₹@service.Price.ToString("N0")
+                                        </MudText>
+                                    </div>
+                                    <div class="service-rating">
+                                        @if (service.AverageRating > 0)
+                                        {
+                                            <div class="d-flex align-center">
+                                                <MudRating ReadOnly="true" 
+                                                          SelectedValue="@((int)service.AverageRating)" 
+                                                          Size="Size.Small" 
+                                                          Color="Color.Warning" />
+                                                <MudText Typo="Typo.caption" Class="ml-1">
+                                                    (@service.TotalBookings)
+                                                </MudText>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                No reviews yet
+                                            </MudText>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @if (!service.IsAvailable)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3 unavailable-alert">
+                                    <MudIcon Icon="Icons.Material.Filled.EventBusy" Size="Size.Small" Class="mr-2" />
+                                    Currently Unavailable
+                                </MudAlert>
+                            }
+                        </MudCardContent>
+                        
+                        <MudCardActions Class="service-actions">
+                            <MudButton Variant="Variant.Text" 
+                                      Color="Color.Primary" 
+                                      Href="@($"/services/details/{service.Id}")"
+                                      StartIcon="Icons.Material.Filled.Visibility"
+                                      Class="details-btn">
+                                Details
+                            </MudButton>
+                            
+                            <AuthorizeView>
+                                <Authorized>
+                                    <MudButton Variant="Variant.Filled" 
+                                              Color="Color.Primary" 
+                                              Href="@($"/book-service/{service.Id}")"
+                                              Disabled="@(!service.IsAvailable)"
+                                              StartIcon="Icons.Material.Filled.BookOnline"
+                                              Class="book-btn">
+                                        Book Now
+                                    </MudButton>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <MudButton Variant="Variant.Outlined" 
+                                              Color="Color.Primary" 
+                                              Href="/login"
+                                              StartIcon="Icons.Material.Filled.Login"
+                                              Class="login-btn">
+                                        Login to Book
+                                    </MudButton>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+
+        <!-- Enhanced Pagination -->
+        <div class="pagination-container mt-6">
+            <MudPagination Count="@totalPages" 
+                          Selected="@currentPage" 
+                          SelectedChanged="@OnPageChanged" 
+                          ShowFirstButton="true" 
+                          ShowLastButton="true"
+                          Color="Color.Primary"
+                          Class="modern-pagination" />
+            
+            <MudText Typo="Typo.caption" Class="mt-2 text-center" Color="Color.Secondary">
+                Showing @((currentPage - 1) * 12 + 1) - @(Math.Min(currentPage * 12, totalCount)) of @totalCount services
+            </MudText>
+        </div>
+    }
+    else if (!isLoading)
+    {
+        <div class="empty-state animate__animated animate__fadeIn">
+            <MudPaper Class="pa-8 text-center modern-card" Elevation="4">
+                <div class="empty-icon mb-4">
+                    <MudIcon Icon="Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Secondary" />
+                </div>
+                <MudText Typo="Typo.h5" Class="mb-2">No services found</MudText>
+                <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-4">
+                    We couldn't find any services matching your criteria. Try adjusting your filters or browse all services.
+                </MudText>
+                <MudButton Variant="Variant.Filled" 
+                          Color="Color.Primary" 
+                          OnClick="ClearFilters" 
+                          StartIcon="Icons.Material.Filled.Refresh"
+                          Class="btn-modern">
+                    Clear All Filters
+                </MudButton>
+            </MudPaper>
+        </div>
+    }
+</MudContainer>
+
+<style>
+    .page-header {
+        text-align: center;
+        padding: 20px 0;
+    }
+    
+    .service-card {
+        transition: all 0.3s ease;
+        overflow: hidden;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(103, 126, 234, 0.1);
+    }
+    
+    .service-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(103, 126, 234, 0.2);
+    }
+    
+    .card-image-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .service-image {
+        transition: transform 0.3s ease;
+    }
+    
+    .service-card:hover .service-image {
+        transform: scale(1.05);
+    }
+    
+    .service-image-placeholder {
+        height: 200px;
+        background: linear-gradient(135deg, #677ee4 0%, #9c27b0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 60px;
+    }
+    
+    .service-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .popular-badge {
+        background: rgba(255, 152, 0, 0.9);
+        color: white;
+    }
+    
+    .new-badge {
+        background: rgba(76, 175, 80, 0.9);
+        color: white;
+    }
+    
+    .service-content {
+        padding: 20px;
+    }
+    
+    .service-title {
+        font-weight: 600;
+        color: #333;
+        line-height: 1.3;
+    }
+    
+    .service-description {
+        color: #666;
+        line-height: 1.5;
+        height: 60px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+    
+    .service-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .service-category-chip {
+        background: linear-gradient(45deg, #677ee4, #9c27b0);
+        color: white;
+    }
+    
+    .price-text {
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+    
+    .service-actions {
+        padding: 16px 20px;
+        background: rgba(248, 249, 250, 0.8);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    
+    .details-btn {
+        flex: 1;
+    }
+    
+    .book-btn, .login-btn {
+        flex: 2;
+    }
+    
+    .unavailable-alert {
+        border-radius: 8px;
+    }
+    
+    .pagination-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .modern-pagination .mud-pagination-item {
+        border-radius: 8px;
+        margin: 0 2px;
+    }
+    
+    .empty-state {
+        margin: 60px 0;
+    }
+    
+    .empty-icon {
+        font-size: 80px;
+        opacity: 0.5;
+    }
+    
+    /* Dark Mode Styles */
+    .dark-mode .service-card {
+        background: rgba(30, 30, 30, 0.95);
+        border: 1px solid rgba(103, 126, 234, 0.2);
+    }
+    
+    .dark-mode .service-title {
+        color: #fff;
+    }
+    
+    .dark-mode .service-description {
+        color: #ccc;
+    }
+    
+    .dark-mode .service-actions {
+        background: rgba(20, 20, 20, 0.8);
+        border-top-color: rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+@code {
+    [Parameter] public string? CategoryFilter { get; set; }
+
+    private List<ServiceDto>? services;
+    private ServiceSearchRequest searchRequest = new();
+    private bool isLoading = true;
+    private int currentPage = 1;
+    private int totalPages = 1;
+    private int totalCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(CategoryFilter))
+        {
+            searchRequest.Category = CategoryFilter;
+        }
+        
+        await SearchServices();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrEmpty(CategoryFilter) && searchRequest.Category != CategoryFilter)
+        {
+            searchRequest.Category = CategoryFilter;
+            await SearchServices();
+        }
+    }
+
+    private async Task OnFiltersChanged(ServiceSearch.SearchFilterModel filterModel)
+    {
+        // Map the filter model to search request
+        searchRequest = new ServiceSearchRequest
+        {
+            SearchTerm = filterModel.SearchTerm,
+            Category = filterModel.Category,
+            MinPrice = filterModel.MinPrice,
+            MaxPrice = filterModel.MaxPrice == 10000 ? null : filterModel.MaxPrice,
+            // Map other properties as needed
+        };
+        
+        currentPage = 1;
+        await SearchServices();
+    }
+
+    private async Task SearchServices()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            // Simulate API delay for loading animation
+            await Task.Delay(800);
+            
+            searchRequest.Page = currentPage;
+            searchRequest.PageSize = 12;
+
+            var response = await ServiceService.GetServicesAsync(searchRequest);
+            if (response.Success)
+            {
+                services = response.Data;
+                totalCount = response.TotalCount;
+                totalPages = (int)Math.Ceiling((double)totalCount / searchRequest.PageSize);
+                
+                // Add mock properties for demonstration
+                if (services != null)
+                {
+                    foreach (var service in services)
+                    {
+                        service.IsPopular = service.TotalBookings > 50;
+                        service.IsNew = service.Id % 3 == 0; // Mock new services
+                    }
+                }
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage ?? "Error loading services", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading services: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnPageChanged(int page)
+    {
+        currentPage = page;
+        await SearchServices();
+    }
+
+    private async Task ClearFilters()
+    {
+        searchRequest = new ServiceSearchRequest();
+        currentPage = 1;
+        await SearchServices();
+    }
+}

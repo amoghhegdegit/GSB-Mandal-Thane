@@ -1,0 +1,396 @@
+@page "/blog/post/{Slug}"
+@inject BlogService BlogService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>@(post?.Title ?? "Blog Post") - Temple Booking System</PageTitle>
+
+@if (isLoading)
+{
+    <MudContainer MaxWidth="MaxWidth.Large">
+        <MudProgressLinear Indeterminate="true" Class="mb-4" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Class="mb-4" />
+        <MudSkeleton SkeletonType="SkeletonType.Text" Class="mb-2" />
+        <MudSkeleton SkeletonType="SkeletonType.Text" Class="mb-2" />
+        <MudSkeleton SkeletonType="SkeletonType.Text" Class="mb-4" />
+    </MudContainer>
+}
+else if (post != null)
+{
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <!-- Breadcrumb -->
+        <MudBreadcrumbs Items="@breadcrumbItems" Class="mb-4" />
+        
+        <!-- Article Header -->
+        <MudPaper Class="pa-6 mb-4">
+            <MudText Typo="Typo.h3" Class="mb-4">@post.Title</MudText>
+            
+            @if (!string.IsNullOrEmpty(post.Excerpt))
+            {
+                <MudText Typo="Typo.h6" Color="Color.Secondary" Class="mb-4">@post.Excerpt</MudText>
+            }
+            
+            <!-- Meta Information -->
+            <MudGrid AlignItems="Center" Class="mb-4">
+                <MudItem xs="12" sm="6">
+                    <div class="d-flex align-center">
+                        <MudAvatar Size="Size.Small" Class="mr-3">
+                            <MudIcon Icon="Icons.Material.Filled.Person" />
+                        </MudAvatar>
+                        <div>
+                            <MudText Typo="Typo.body2"><strong>@post.AuthorName</strong></MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @post.PublishedAt?.ToString("MMMM dd, yyyy")
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+                <MudItem xs="12" sm="6" Class="text-sm-right">
+                    <div class="d-flex align-center justify-sm-end">
+                        <MudIcon Icon="Icons.Material.Filled.Visibility" Size="Size.Small" Class="mr-1" />
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mr-3">
+                            @post.ViewCount views
+                        </MudText>
+                        <MudIcon Icon="Icons.Material.Filled.AccessTime" Size="Size.Small" Class="mr-1" />
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @(Math.Max(1, post.Content.Length / 1000)) min read
+                        </MudText>
+                    </div>
+                </MudItem>
+            </MudGrid>
+            
+            <!-- Category and Tags -->
+            <div class="d-flex flex-wrap align-center gap-2 mb-4">
+                <MudChip Color="Color.Primary" Size="Size.Small">@post.Category</MudChip>
+                @if (post.Tags?.Any() == true)
+                {
+                    @foreach (var tag in post.Tags)
+                    {
+                        <MudChip Color="Color.Secondary" Size="Size.Small" Variant="Variant.Outlined">
+                            @tag
+                        </MudChip>
+                    }
+                }
+            </div>
+            
+            <!-- Featured Image -->
+            @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+            {
+                <MudImage Src="@post.FeaturedImageUrl" 
+                         Alt="@post.Title" 
+                         Class="w-100 rounded"
+                         Style="max-height: 400px; object-fit: cover;" />
+            }
+        </MudPaper>
+        
+        <!-- Article Content -->
+        <MudPaper Class="pa-6 mb-4">
+            <div class="blog-content">
+                @((MarkupString)post.Content)
+            </div>
+        </MudPaper>
+        
+        <!-- Article Footer -->
+        <MudPaper Class="pa-4 mb-4">
+            <MudGrid AlignItems="Center">
+                <MudItem xs="12" sm="6">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        Last updated: @(post.UpdatedAt?.ToString("MMMM dd, yyyy") ?? post.CreatedAt.ToString("MMMM dd, yyyy"))
+                    </MudText>
+                </MudItem>
+                <MudItem xs="12" sm="6" Class="text-sm-right">
+                    <MudButton StartIcon="Icons.Material.Filled.Share" 
+                              Color="Color.Primary" 
+                              Variant="Variant.Outlined"
+                              OnClick="@SharePost">
+                        Share
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+        
+        <!-- Navigation -->
+        @if (previousPost != null || nextPost != null)
+        {
+            <MudPaper Class="pa-4 mb-4">
+                <MudGrid>
+                    @if (previousPost != null)
+                    {
+                        <MudItem xs="12" sm="6">
+                            <MudButton StartIcon="Icons.Material.Filled.ArrowBack"
+                                      Color="Color.Primary"
+                                      Variant="Variant.Text"
+                                      OnClick="@(() => Navigation.NavigateTo($"/blog/post/{previousPost.Slug}"))">
+                                <div class="text-left">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Previous</MudText>
+                                    <MudText Typo="Typo.body2">@previousPost.Title</MudText>
+                                </div>
+                            </MudButton>
+                        </MudItem>
+                    }
+                    @if (nextPost != null)
+                    {
+                        <MudItem xs="12" sm="6" Class="text-sm-right">
+                            <MudButton EndIcon="Icons.Material.Filled.ArrowForward"
+                                      Color="Color.Primary"
+                                      Variant="Variant.Text"
+                                      OnClick="@(() => Navigation.NavigateTo($"/blog/post/{nextPost.Slug}"))">
+                                <div class="text-right">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Next</MudText>
+                                    <MudText Typo="Typo.body2">@nextPost.Title</MudText>
+                                </div>
+                            </MudButton>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        }
+        
+        <!-- Related Posts -->
+        @if (relatedPosts?.Any() == true)
+        {
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Related Posts</MudText>
+                <MudGrid>
+                    @foreach (var relatedPost in relatedPosts)
+                    {
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudCard Style="cursor: pointer;" @onclick="@(() => Navigation.NavigateTo($"/blog/post/{relatedPost.Slug}"))">
+                                @if (!string.IsNullOrEmpty(relatedPost.FeaturedImageUrl))
+                                {
+                                    <MudCardMedia Image="@relatedPost.FeaturedImageUrl" Height="150" />
+                                }
+                                <MudCardContent>
+                                    <MudText Typo="Typo.subtitle1" Class="mb-2">@relatedPost.Title</MudText>
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                        @(relatedPost.Excerpt?.Length > 80 ? relatedPost.Excerpt.Substring(0, 80) + "..." : relatedPost.Excerpt)
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2">
+                                        @relatedPost.PublishedAt?.ToString("MMM dd, yyyy")
+                                    </MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        }
+    </MudContainer>
+}
+else if (!isLoading)
+{
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <MudPaper Class="pa-8 text-center">
+            <MudIcon Icon="Icons.Material.Filled.ArticleOutlined" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
+            <MudText Typo="Typo.h5" Class="mb-2">Blog Post Not Found</MudText>
+            <MudText Typo="Typo.body1" Class="mb-4">
+                The blog post you're looking for doesn't exist or has been removed.
+            </MudText>
+            <MudButton Variant="Variant.Filled" 
+                      Color="Color.Primary" 
+                      OnClick="@(() => Navigation.NavigateTo("/blog"))">
+                Back to Blog
+            </MudButton>
+        </MudPaper>
+    </MudContainer>
+}
+
+<style>
+    .blog-content {
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    
+    .blog-content h1, .blog-content h2, .blog-content h3, 
+    .blog-content h4, .blog-content h5, .blog-content h6 {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .blog-content p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .blog-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1.5rem 0;
+    }
+    
+    .blog-content blockquote {
+        border-left: 4px solid var(--mud-palette-primary);
+        padding-left: 1rem;
+        margin: 1.5rem 0;
+        font-style: italic;
+        background-color: var(--mud-palette-background-grey);
+        padding: 1rem;
+        border-radius: 4px;
+    }
+    
+    .blog-content ul, .blog-content ol {
+        margin-bottom: 1.5rem;
+        padding-left: 2rem;
+    }
+    
+    .blog-content li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .blog-content code {
+        background-color: var(--mud-palette-background-grey);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .blog-content pre {
+        background-color: var(--mud-palette-background-grey);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 1.5rem 0;
+    }
+</style>
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+
+    private BlogPostDto? post;
+    private BlogPostDto? previousPost;
+    private BlogPostDto? nextPost;
+    private List<BlogPostDto>? relatedPosts;
+    private bool isLoading = true;
+    private List<BreadcrumbItem> breadcrumbItems = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPost();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrEmpty(Slug))
+        {
+            await LoadPost();
+        }
+    }
+
+    private async Task LoadPost()
+    {
+        if (string.IsNullOrEmpty(Slug)) return;
+
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var response = await BlogService.GetBlogPostBySlugAsync(Slug);
+            if (response.Success && response.Data != null)
+            {
+                post = response.Data;
+                SetupBreadcrumbs();
+                
+                // Load related content
+                await Task.WhenAll(
+                    LoadNavigationPosts(),
+                    LoadRelatedPosts()
+                );
+            }
+            else
+            {
+                post = null;
+                Snackbar.Add("Blog post not found", Severity.Error);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error loading blog post", Severity.Error);
+            post = null;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNavigationPosts()
+    {
+        if (post == null) return;
+
+        try
+        {
+            // This would typically be implemented in the BlogService
+            // For now, we'll leave these as null
+            previousPost = null;
+            nextPost = null;
+        }
+        catch (Exception)
+        {
+            // Silent fail for navigation posts
+        }
+    }
+
+    private async Task LoadRelatedPosts()
+    {
+        if (post == null) return;
+
+        try
+        {
+            var request = new BlogSearchRequest
+                {
+                    Category = post.Category,
+                    Page = 1,
+                    PageSize = 3,
+                    SortBy = "publishedAt",
+                    SortOrder = "DESC",
+                    IsPublished = true
+                };
+
+            var response = await BlogService.GetBlogPostsAsync(request);
+            if (response.Success)
+            {
+                relatedPosts = response.Data?.Where(p => p.Slug != post.Slug).Take(3).ToList();
+            }
+        }
+        catch (Exception)
+        {
+            // Silent fail for related posts
+        }
+    }
+
+    private void SetupBreadcrumbs()
+    {
+        breadcrumbItems = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem("Home", href: "/"),
+            new BreadcrumbItem("Blog", href: "/blog"),
+        };
+
+        if (post != null)
+        {
+            if (!string.IsNullOrEmpty(post.Category))
+            {
+                breadcrumbItems.Add(new BreadcrumbItem(post.Category, href: $"/blog/{post.Category.ToLower().Replace(" ", "-")}"));
+            }
+            breadcrumbItems.Add(new BreadcrumbItem(post.Title, href: null, disabled: true));
+        }
+    }
+
+    private async Task SharePost()
+    {
+        if (post == null) return;
+
+        try
+        {
+            var url = Navigation.Uri;
+            Navigation.NavigateTo($"https://twitter.com/intent/tweet?text={Uri.EscapeDataString(post.Title)}&url={Uri.EscapeDataString(url)}", true);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Unable to share post", Severity.Warning);
+        }
+    }
+}

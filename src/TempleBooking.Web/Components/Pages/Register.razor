@@ -1,0 +1,234 @@
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationService AuthService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode @(new Microsoft.AspNetCore.Components.Web.InteractiveServerRenderMode())
+
+<PageTitle>Register - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8">
+    <MudPaper Class="pa-8">
+        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6">Create Account</MudText>
+        
+        <EditForm Model="@registerModel" OnValidSubmit="@HandleRegister" FormName="RegisterForm">
+            <DataAnnotationsValidator />
+            
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="registerModel.FirstName"
+                                 Label="First Name"
+                                 Variant="Variant.Outlined"
+                                 Required="true"
+                                 For="@(() => registerModel.FirstName)"
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="Icons.Material.Filled.Person" />
+                </MudItem>
+                
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="registerModel.LastName"
+                                 Label="Last Name"
+                                 Variant="Variant.Outlined"
+                                 Required="true"
+                                 For="@(() => registerModel.LastName)"
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="Icons.Material.Filled.Person" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="registerModel.Email"
+                                 Label="Email"
+                                 Variant="Variant.Outlined"
+                                 InputType="InputType.Email"
+                                 Required="true"
+                                 For="@(() => registerModel.Email)"
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="Icons.Material.Filled.Email" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="registerModel.PhoneNumber"
+                                 Label="Phone Number"
+                                 Variant="Variant.Outlined"
+                                 InputType="InputType.Telephone"
+                                 For="@(() => registerModel.PhoneNumber)"
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="Icons.Material.Filled.Phone" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="registerModel.Password"
+                                 Label="Password"
+                                 Variant="Variant.Outlined"
+                                 InputType="@passwordInputType"
+                                 Required="true"
+                                 For="@(() => registerModel.Password)"
+                                 Adornment="Adornment.End"
+                                 AdornmentIcon="@passwordIcon"
+                                 OnAdornmentClick="@TogglePasswordVisibility" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="registerModel.ConfirmPassword"
+                                 Label="Confirm Password"
+                                 Variant="Variant.Outlined"
+                                 InputType="@confirmPasswordInputType"
+                                 Required="true"
+                                 For="@(() => registerModel.ConfirmPassword)"
+                                 Adornment="Adornment.End"
+                                 AdornmentIcon="@confirmPasswordIcon"
+                                 OnAdornmentClick="@ToggleConfirmPasswordVisibility" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudCheckBox @bind-Checked="registerModel.AcceptTerms" 
+                                Label="I accept the terms and conditions" 
+                                Color="Color.Primary"
+                                Required="true"
+                                For="@(() => registerModel.AcceptTerms)" />
+                </MudItem>
+                
+                <MudItem xs="12">
+                    <MudButton ButtonType="ButtonType.Submit"
+                              Variant="Variant.Filled"
+                              Color="Color.Primary"
+                              FullWidth="true"
+                              Size="Size.Large"
+                              Disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                            <span class="ml-2">Creating Account...</span>
+                        }
+                        else
+                        {
+                            <span>Create Account</span>
+                        }
+                    </MudButton>
+                </MudItem>
+                
+                <MudItem xs="12" Class="text-center">
+                    <MudDivider Class="my-4" />
+                    <MudText Typo="Typo.body2">
+                        Already have an account? 
+                        <MudLink Href="/login" Color="Color.Primary">Sign in here</MudLink>
+                    </MudText>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [SupplyParameterFromForm]
+    private RegisterModel registerModel { get; set; } = new();
+    private bool isLoading = false;
+    private bool showPassword = false;
+    private bool showConfirmPassword = false;
+    
+    private InputType passwordInputType => showPassword ? InputType.Text : InputType.Password;
+    private string passwordIcon => showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility;
+    
+    private InputType confirmPasswordInputType => showConfirmPassword ? InputType.Text : InputType.Password;
+    private string confirmPasswordIcon => showConfirmPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Check if user is already authenticated using the authentication state provider
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private async Task HandleRegister()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var request = new RegisterRequest
+            {
+                Email = registerModel.Email,
+                Password = registerModel.Password,
+                ConfirmPassword = registerModel.ConfirmPassword,
+                FirstName = registerModel.FirstName,
+                LastName = registerModel.LastName,
+                PhoneNumber = registerModel.PhoneNumber
+            };
+            
+            var result = await AuthService.RegisterAsync(request);
+            
+            if (result.Success)
+            {
+                Snackbar.Add("Account created successfully! Please check your email for verification.", Severity.Success);
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage ?? "Registration failed. Please try again.", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"An error occurred: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void TogglePasswordVisibility()
+    {
+        showPassword = !showPassword;
+    }
+
+    private void ToggleConfirmPasswordVisibility()
+    {
+        showConfirmPassword = !showConfirmPassword;
+    }
+
+    public class RegisterModel : IValidatableObject
+    {
+        [Required(ErrorMessage = "First name is required")]
+        [StringLength(50, ErrorMessage = "First name cannot exceed 50 characters")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required")]
+        [StringLength(50, ErrorMessage = "Last name cannot exceed 50 characters")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        public string Email { get; set; } = string.Empty;
+
+        [Phone(ErrorMessage = "Invalid phone number format")]
+        public string? PhoneNumber { get; set; }
+
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be between 6 and 100 characters")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]", 
+            ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please confirm your password")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the terms and conditions")]
+        public bool AcceptTerms { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (Password != ConfirmPassword)
+            {
+                yield return new ValidationResult("Passwords do not match", new[] { nameof(ConfirmPassword) });
+            }
+        }
+    }
+}

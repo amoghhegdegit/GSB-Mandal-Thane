@@ -1,0 +1,154 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JSRuntime
+
+<MudThemeProvider Theme="@customTheme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Class="modern-appbar">
+        <MudIconButton Icon="Icons.Material.Filled.Menu" 
+                      Color="Color.Inherit" 
+                      Edge="Edge.Start" 
+                      OnClick="@((e) => DrawerToggle())" 
+                      Class="menu-toggle" />
+        <MudSpacer />
+        <div class="brand-container">
+            <MudIcon Icon="Icons.Material.Filled.Temple" Class="brand-icon" />
+            <MudText Typo="Typo.h5" Class="brand-text">Temple Booking</MudText>
+        </div>
+        <MudSpacer />
+        <AuthorizeView>
+            <Authorized>
+                <MudMenu Icon="Icons.Material.Filled.AccountCircle" 
+                        Color="Color.Inherit" 
+                        AnchorOrigin="Origin.BottomCenter" 
+                        TransformOrigin="Origin.TopCenter"
+                        Class="user-menu">
+                    <MudMenuItem Class="user-info">
+                        <div class="user-avatar">
+                            <MudAvatar Color="Color.Primary" Size="Size.Small">
+                                @GetUserInitials(context.User.Identity?.Name)
+                            </MudAvatar>
+                        </div>
+                        <div class="user-details">
+                            <MudText Typo="Typo.body2" Class="user-name">@context.User.Identity?.Name</MudText>
+                            <MudText Typo="Typo.caption" Class="user-role">Member</MudText>
+                        </div>
+                    </MudMenuItem>
+                    <MudDivider />
+                    <MudMenuItem OnClick="@(() => NavigateToProfile())" Class="menu-item">
+                        <MudIcon Icon="Icons.Material.Filled.Person" Class="menu-icon" />
+                        <MudText>Profile</MudText>
+                    </MudMenuItem>
+                    <MudMenuItem OnClick="@(() => NavigateToBookings())" Class="menu-item">
+                        <MudIcon Icon="Icons.Material.Filled.BookOnline" Class="menu-icon" />
+                        <MudText>My Bookings</MudText>
+                    </MudMenuItem>
+                    <MudDivider />
+                    <MudMenuItem OnClick="@(() => Logout())" Class="menu-item logout">
+                        <MudIcon Icon="Icons.Material.Filled.Logout" Class="menu-icon" />
+                        <MudText>Logout</MudText>
+                    </MudMenuItem>
+                </MudMenu>
+            </Authorized>
+            <NotAuthorized>
+                <MudButton Variant="Variant.Text" 
+                          Color="Color.Inherit" 
+                          Href="/login" 
+                          Class="auth-button login-btn">
+                    <MudIcon Icon="Icons.Material.Filled.Login" Class="mr-2" />
+                    Login
+                </MudButton>
+                <MudButton Variant="Variant.Filled" 
+                          Color="Color.Primary" 
+                          Href="/register" 
+                          Class="auth-button register-btn">
+                    <MudIcon Icon="Icons.Material.Filled.PersonAdd" Class="mr-2" />
+                    Register
+                </MudButton>
+            </NotAuthorized>
+        </AuthorizeView>
+    </MudAppBar>
+    
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="0" Class="modern-drawer">
+        <MudDrawerHeader Class="drawer-header">
+            <div class="drawer-brand">
+                <MudIcon Icon="Icons.Material.Filled.Temple" Class="drawer-icon" />
+                <MudText Typo="Typo.h6" Class="drawer-title">Navigation</MudText>
+            </div>
+        </MudDrawerHeader>
+        <NavMenu />
+    </MudDrawer>
+    
+    <MudMainContent Class="main-content">
+        <div class="content-wrapper">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    bool _drawerOpen = true;
+
+    private MudTheme customTheme = new()
+    {
+        Palette = new PaletteLight()
+        {
+            Primary = "#6366f1",
+            Secondary = "#f59e0b",
+            Tertiary = "#10b981",
+            Background = "#f8fafc",
+            Surface = "#ffffff",
+            AppbarBackground = "rgba(255, 255, 255, 0.95)",
+            AppbarText = "#1e293b",
+            DrawerBackground = "#ffffff",
+            DrawerText = "#475569",
+            TextPrimary = "#1e293b",
+            TextSecondary = "#64748b"
+        },
+        Typography = new Typography()
+        {
+            Default = new Default()
+            {
+                FontFamily = new[] { "Inter", "Roboto", "Helvetica", "Arial", "sans-serif" }
+            }
+        }
+    };
+
+    void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private string GetUserInitials(string? userName)
+    {
+        if (string.IsNullOrEmpty(userName))
+            return "U";
+        
+        var parts = userName.Split(' ', '@');
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+        
+        return userName[0].ToString().ToUpper();
+    }
+
+    private void NavigateToProfile()
+    {
+        Navigation.NavigateTo("/profile");
+    }
+
+    private void NavigateToBookings()
+    {
+        Navigation.NavigateTo("/my-bookings");
+    }
+
+    private async Task Logout()
+    {
+        await AuthenticationService.LogoutAsync();
+        Navigation.NavigateTo("/");
+    }
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private AuthenticationService AuthenticationService { get; set; } = default!;
+}

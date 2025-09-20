@@ -1,0 +1,395 @@
+@page "/blog"
+@page "/blog/{CategorySlug?}"
+@inject BlogService BlogService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Blog - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <!-- Header -->
+    <MudGrid Class="mb-6">
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.h3" Class="mb-2">Temple Blog</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary">
+                Discover spiritual insights, temple traditions, and sacred wisdom
+            </MudText>
+        </MudItem>
+        <MudItem xs="12" md="4" Class="d-flex align-center">
+            <MudTextField @bind-Value="searchTerm"
+                         Label="Search articles..."
+                         Variant="Variant.Outlined"
+                         Adornment="Adornment.End"
+                         AdornmentIcon="Icons.Material.Filled.Search"
+                         OnAdornmentClick="@SearchPosts"
+                         OnKeyPress="@OnSearchKeyPress"
+                         FullWidth="true" />
+        </MudItem>
+    </MudGrid>
+
+    @if (isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mb-4" />
+    }
+    else
+    {
+        <MudGrid>
+            <!-- Sidebar -->
+            <MudItem xs="12" md="3">
+                <MudPaper Class="pa-4 mb-4">
+                    <MudText Typo="Typo.h6" Class="mb-3">Categories</MudText>
+                    <MudNavMenu>
+                        <MudNavLink Href="/blog" 
+                                   Match="NavLinkMatch.All"
+                                   Icon="Icons.Material.Filled.Article">
+                            All Posts
+                        </MudNavLink>
+                        @if (categories?.Any() == true)
+                        {
+                            @foreach (var category in categories)
+                            {
+                                <MudNavLink Href="@($"/blog/{category.Name.ToLower().Replace(" ", "-")}")"
+                                           Icon="Icons.Material.Filled.Category">
+                                    @category.Name (@category.PostCount)
+                                </MudNavLink>
+                            }
+                        }
+                    </MudNavMenu>
+                </MudPaper>
+
+                @if (popularTags?.Any() == true)
+                {
+                    <MudPaper Class="pa-4 mb-4">
+                        <MudText Typo="Typo.h6" Class="mb-3">Popular Tags</MudText>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var tag in popularTags)
+                            {
+                                <MudChip Color="Color.Primary" 
+                                        Size="Size.Small" 
+                                        OnClick="@(() => FilterByTag(tag.Name))">
+                                    @tag.Name (@tag.PostCount)
+                                </MudChip>
+                            }
+                        </div>
+                    </MudPaper>
+                }
+
+                @if (recentPosts?.Any() == true)
+                {
+                    <MudPaper Class="pa-4">
+                        <MudText Typo="Typo.h6" Class="mb-3">Recent Posts</MudText>
+                        @foreach (var post in recentPosts.Take(5))
+                        {
+                            <MudCard Class="mb-2" Style="cursor: pointer;" @onclick="@(() => ViewPost(post.Slug))">
+                                <MudCardContent Class="pa-3">
+                                    <MudText Typo="Typo.body2" Class="mb-1">@post.Title</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @post.PublishedAt?.ToString("MMM dd, yyyy")
+                                    </MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        }
+                    </MudPaper>
+                }
+            </MudItem>
+
+            <!-- Main Content -->
+            <MudItem xs="12" md="9">
+                @if (!string.IsNullOrEmpty(CategorySlug))
+                {
+                    <MudAlert Severity="Severity.Info" Class="mb-4">
+                        Showing posts in category: <strong>@GetCategoryName(CategorySlug)</strong>
+                        <MudButton Size="Size.Small" 
+                                  Color="Color.Primary" 
+                                  OnClick="@(() => Navigation.NavigateTo("/blog"))"
+                                  Class="ml-2">
+                            View All Posts
+                        </MudButton>
+                    </MudAlert>
+                }
+
+                @if (!string.IsNullOrEmpty(searchTerm))
+                {
+                    <MudAlert Severity="Severity.Info" Class="mb-4">
+                        Search results for: <strong>@searchTerm</strong>
+                        <MudButton Size="Size.Small" 
+                                  Color="Color.Primary" 
+                                  OnClick="@ClearSearch"
+                                  Class="ml-2">
+                            Clear Search
+                        </MudButton>
+                    </MudAlert>
+                }
+
+                @if (posts?.Any() == true)
+                {
+                    <MudGrid>
+                        @foreach (var post in posts)
+                        {
+                            <MudItem xs="12" sm="6" lg="4">
+                                <MudCard Class="h-100" Style="cursor: pointer;" @onclick="@(() => ViewPost(post.Slug))">
+                                    @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                                    {
+                                        <MudCardMedia Image="@post.FeaturedImageUrl" Height="200" />
+                                    }
+                                    <MudCardContent>
+                                        <MudText Typo="Typo.h6" Class="mb-2">@post.Title</MudText>
+                                        <MudText Typo="Typo.body2" Class="mb-3">
+                                            @(post.Excerpt?.Length > 120 ? post.Excerpt.Substring(0, 120) + "..." : post.Excerpt)
+                                        </MudText>
+                                        
+                                        <div class="d-flex justify-space-between align-center mb-2">
+                                            <MudChip Color="Color.Primary" Size="Size.Small">@post.Category</MudChip>
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                @post.PublishedAt?.ToString("MMM dd, yyyy")
+                                            </MudText>
+                                        </div>
+                                        
+                                        @if (post.Tags?.Any() == true)
+                                        {
+                                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                                @foreach (var tag in post.Tags.Take(3))
+                                                {
+                                                    <MudChip Color="Color.Secondary" 
+                                                            Size="Size.Small" 
+                                                            Variant="Variant.Outlined">
+                                                        @tag
+                                                    </MudChip>
+                                                }
+                                                @if (post.Tags.Count > 3)
+                                                {
+                                                    <MudChip Color="Color.Secondary" 
+                                                            Size="Size.Small" 
+                                                            Variant="Variant.Outlined">
+                                                        +@(post.Tags.Count - 3) more
+                                                    </MudChip>
+                                                }
+                                            </div>
+                                        }
+                                        
+                                        <div class="d-flex align-center">
+                                            <MudIcon Icon="Icons.Material.Filled.Person" Size="Size.Small" Class="mr-1" />
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mr-3">
+                                                @post.AuthorName
+                                            </MudText>
+                                            <MudIcon Icon="Icons.Material.Filled.Visibility" Size="Size.Small" Class="mr-1" />
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                @post.ViewCount views
+                                            </MudText>
+                                        </div>
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudItem>
+                        }
+                    </MudGrid>
+
+                    <!-- Pagination -->
+                    @if (totalPages > 1)
+                    {
+                        <MudPagination Count="totalPages" 
+                                      Selected="currentPage" 
+                                      SelectedChanged="@OnPageChanged" 
+                                      Class="mt-6 d-flex justify-center" />
+                    }
+                }
+                else if (!isLoading)
+                {
+                    <MudPaper Class="pa-8 text-center">
+                        <MudIcon Icon="Icons.Material.Filled.ArticleOutlined" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
+                        <MudText Typo="Typo.h6" Class="mb-2">No blog posts found</MudText>
+                        <MudText Typo="Typo.body1">
+                            @if (!string.IsNullOrEmpty(searchTerm))
+                            {
+                                <span>No posts match your search criteria. Try different keywords.</span>
+                            }
+                            else if (!string.IsNullOrEmpty(CategorySlug))
+                            {
+                                <span>No posts found in this category.</span>
+                            }
+                            else
+                            {
+                                <span>Check back later for new content.</span>
+                            }
+                        </MudText>
+                    </MudPaper>
+                }
+            </MudItem>
+        </MudGrid>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public string? CategorySlug { get; set; }
+
+    private List<BlogPostDto>? posts;
+    private List<BlogPostDto>? recentPosts;
+    private List<BlogCategoryDto>? categories;
+    private List<BlogTagDto>? popularTags;
+    private bool isLoading = true;
+    private int currentPage = 1;
+    private int totalPages = 1;
+    private const int pageSize = 9;
+    private string searchTerm = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        currentPage = 1;
+        await LoadPosts();
+    }
+
+    private async Task LoadData()
+    {
+        await Task.WhenAll(
+            LoadPosts(),
+            LoadCategories(),
+            LoadPopularTags(),
+            LoadRecentPosts()
+        );
+    }
+
+    private async Task LoadPosts()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var request = new BlogSearchRequest
+            {
+                Category = CategorySlug,
+                SearchTerm = string.IsNullOrEmpty(searchTerm) ? null : searchTerm,
+                Page = currentPage,
+                PageSize = pageSize,
+                SortBy = "publishedAt",
+                SortOrder = "DESC",
+                IsPublished = true
+            };
+
+            var response = await BlogService.GetBlogPostsAsync(request);
+            if (response.Success)
+            {
+                posts = response.Data;
+                totalPages = (int)Math.Ceiling((double)response.TotalCount / pageSize);
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage ?? "Failed to load blog posts", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading blog posts: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadCategories()
+    {
+        try
+        {
+            var response = await BlogService.GetCategoriesAsync();
+            if (response.Success)
+            {
+                categories = response.Data;
+            }
+        }
+        catch (Exception)
+        {
+            // Silent fail for sidebar content
+        }
+    }
+
+    private async Task LoadPopularTags()
+    {
+        try
+        {
+            var response = await BlogService.GetTagsAsync();
+            if (response.Success)
+            {
+                popularTags = response.Data?.OrderByDescending(t => t.PostCount).Take(10).ToList();
+            }
+        }
+        catch (Exception)
+        {
+            // Silent fail for sidebar content
+        }
+    }
+
+    private async Task LoadRecentPosts()
+    {
+        try
+        {
+            var request = new BlogSearchRequest
+            {
+                Page = 1,
+                PageSize = 5,
+                SortBy = "publishedAt",
+                SortOrder = "DESC",
+                IsPublished = true
+            };
+
+            var response = await BlogService.GetBlogPostsAsync(request);
+            if (response.Success)
+            {
+                recentPosts = response.Data;
+            }
+        }
+        catch (Exception)
+        {
+            // Silent fail for sidebar content
+        }
+    }
+
+    private async Task OnPageChanged(int page)
+    {
+        currentPage = page;
+        await LoadPosts();
+    }
+
+    private async Task SearchPosts()
+    {
+        currentPage = 1;
+        await LoadPosts();
+    }
+
+    private async Task OnSearchKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchPosts();
+        }
+    }
+
+    private async Task ClearSearch()
+    {
+        searchTerm = "";
+        currentPage = 1;
+        await LoadPosts();
+    }
+
+    private async Task FilterByTag(string tagName)
+    {
+        searchTerm = tagName;
+        currentPage = 1;
+        await LoadPosts();
+    }
+
+    private void ViewPost(string slug)
+    {
+        Navigation.NavigateTo($"/blog/post/{slug}");
+    }
+
+    private string GetCategoryName(string slug)
+    {
+        return categories?.FirstOrDefault(c => c.Name.ToLower().Replace(" ", "-") == slug)?.Name ?? slug;
+    }
+}

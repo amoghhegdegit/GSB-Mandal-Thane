@@ -1,0 +1,365 @@
+@page "/"
+@inject ServiceManagementService ServiceService
+@inject BlogService BlogService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Temple Booking System - Home</PageTitle>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-background">
+        <div class="hero-overlay"></div>
+        <div class="floating-elements">
+            <div class="floating-element" style="--delay: 0s; --duration: 6s;"></div>
+            <div class="floating-element" style="--delay: 2s; --duration: 8s;"></div>
+            <div class="floating-element" style="--delay: 4s; --duration: 7s;"></div>
+        </div>
+    </div>
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="hero-content">
+        <MudGrid AlignItems="Center" Class="min-vh-100">
+            <MudItem xs="12" md="6" Class="hero-text">
+                <div class="hero-badge">
+                    <MudIcon Icon="Icons.Material.Filled.Temple" Class="hero-badge-icon" />
+                    <span>Spiritual Services</span>
+                </div>
+                <h1 class="hero-title">
+                    Experience Divine
+                    <span class="hero-highlight">Blessings</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Book authentic temple services with ease. Connect with the divine through our comprehensive spiritual offerings and traditional ceremonies.
+                </p>
+                <div class="hero-actions">
+                    <MudButton Variant="Variant.Filled" 
+                              Color="Color.Primary" 
+                              Size="Size.Large" 
+                              Href="/services"
+                              Class="hero-btn primary">
+                        <MudIcon Icon="Icons.Material.Filled.Explore" Class="mr-2" />
+                        Explore Services
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" 
+                              Color="Color.Primary" 
+                              Size="Size.Large" 
+                              Href="/about"
+                              Class="hero-btn secondary">
+                        <MudIcon Icon="Icons.Material.Filled.Info" Class="mr-2" />
+                        Learn More
+                    </MudButton>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">1000+</div>
+                        <div class="stat-label">Happy Devotees</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Services</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support</div>
+                    </div>
+                </div>
+            </MudItem>
+            <MudItem xs="12" md="6" Class="hero-visual">
+                <div class="hero-image-container">
+                    <div class="hero-image">
+                        <MudIcon Icon="Icons.Material.Filled.Temple" Class="temple-icon" />
+                        <div class="glow-effect"></div>
+                    </div>
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MudContainer>
+</section>
+
+<!-- Featured Services Section -->
+<section class="services-section">
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <div class="section-header">
+            <h2 class="section-title">Featured Services</h2>
+            <p class="section-subtitle">Discover our most popular spiritual offerings</p>
+        </div>
+        
+        @if (isLoadingServices)
+        {
+            <div class="loading-container">
+                <MudProgressCircular Indeterminate="true" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h6" Class="mt-4">Loading services...</MudText>
+            </div>
+        }
+        else if (featuredServices?.Any() == true)
+        {
+            <div class="services-grid">
+                @foreach (var service in featuredServices.Take(6))
+                {
+                    <div class="service-card" @onclick="() => NavigateToService(service.Id)">
+                        <div class="service-image">
+                            @if (!string.IsNullOrEmpty(service.ImageUrl))
+                            {
+                                <img src="@service.ImageUrl" alt="@service.Name" />
+                            }
+                            else
+                            {
+                                <div class="service-placeholder">
+                                    <MudIcon Icon="Icons.Material.Filled.RoomService" />
+                                </div>
+                            }
+                            <div class="service-overlay">
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="service-btn">
+                                    View Details
+                                </MudButton>
+                            </div>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-category">@service.Category</div>
+                            <h3 class="service-title">@service.Name</h3>
+                            <p class="service-description">@service.Description</p>
+                            <div class="service-footer">
+                                <div class="service-price">₹@service.Price</div>
+                                <AuthorizeView>
+                                    <Authorized>
+                                        <MudButton Variant="Variant.Text" 
+                                                  Color="Color.Primary" 
+                                                  Href="@($"/book-service/{service.Id}")"
+                                                  Class="book-btn">
+                                            Book Now
+                                        </MudButton>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </MudContainer>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <div class="section-header">
+            <h2 class="section-title">Why Choose Us</h2>
+            <p class="section-subtitle">Experience the difference with our premium services</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <MudIcon Icon="Icons.Material.Filled.Schedule" />
+                </div>
+                <h3 class="feature-title">Easy Booking</h3>
+                <p class="feature-description">Book your spiritual services online with just a few clicks. Simple, fast, and convenient.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <MudIcon Icon="Icons.Material.Filled.Security" />
+                </div>
+                <h3 class="feature-title">Secure Payments</h3>
+                <p class="feature-description">Your transactions are protected with bank-level security and encryption.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <MudIcon Icon="Icons.Material.Filled.Support" />
+                </div>
+                <h3 class="feature-title">24/7 Support</h3>
+                <p class="feature-description">Our dedicated team is always here to help you with any questions or concerns.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <MudIcon Icon="Icons.Material.Filled.Star" />
+                </div>
+                <h3 class="feature-title">Quality Service</h3>
+                <p class="feature-description">Authentic and traditional temple services performed by experienced priests.</p>
+            </div>
+        </div>
+    </MudContainer>
+</section>
+
+<!-- Latest Blog Posts Section -->
+<section class="blog-section">
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <div class="section-header">
+            <h2 class="section-title">Latest from Our Blog</h2>
+            <p class="section-subtitle">Stay updated with spiritual insights and temple news</p>
+        </div>
+        
+        @if (isLoadingBlog)
+        {
+            <div class="loading-container">
+                <MudProgressCircular Indeterminate="true" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h6" Class="mt-4">Loading blog posts...</MudText>
+            </div>
+        }
+        else if (latestPosts?.Any() == true)
+        {
+            <div class="blog-grid">
+                @foreach (var post in latestPosts.Take(3))
+                {
+                    <article class="blog-card" @onclick="() => NavigateToBlog(post.Slug)">
+                        <div class="blog-image">
+                            @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                            {
+                                <img src="@post.FeaturedImageUrl" alt="@post.Title" />
+                            }
+                            else
+                            {
+                                <div class="blog-placeholder">
+                                    <MudIcon Icon="Icons.Material.Filled.Article" />
+                                </div>
+                            }
+                        </div>
+                        <div class="blog-content">
+                            <div class="blog-meta">
+                                <span class="blog-author">@post.AuthorName</span>
+                                <span class="blog-date">@post.PublishedAt?.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <h3 class="blog-title">@post.Title</h3>
+                            <p class="blog-excerpt">@post.Excerpt</p>
+                            <div class="blog-footer">
+                                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="read-more-btn">
+                                    Read More
+                                    <MudIcon Icon="Icons.Material.Filled.ArrowForward" Class="ml-2" />
+                                </MudButton>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </MudContainer>
+</section>
+
+<!-- Call to Action Section -->
+<section class="cta-section">
+    <div class="cta-background">
+        <div class="cta-overlay"></div>
+    </div>
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="cta-content">
+        <div class="cta-text">
+            <h2 class="cta-title">Ready to Begin Your Spiritual Journey?</h2>
+            <p class="cta-subtitle">Join thousands of devotees who trust us with their spiritual needs</p>
+        </div>
+        <div class="cta-actions">
+            <AuthorizeView>
+                <Authorized>
+                    <MudButton Variant="Variant.Filled" 
+                              Color="Color.Primary" 
+                              Size="Size.Large" 
+                              Href="/services"
+                              Class="cta-btn primary">
+                        <MudIcon Icon="Icons.Material.Filled.BookOnline" Class="mr-2" />
+                        Book a Service
+                    </MudButton>
+                </Authorized>
+                <NotAuthorized>
+                    <MudButton Variant="Variant.Filled" 
+                              Color="Color.Primary" 
+                              Size="Size.Large" 
+                              Href="/register" 
+                              Class="cta-btn primary">
+                        <MudIcon Icon="Icons.Material.Filled.PersonAdd" Class="mr-2" />
+                        Get Started
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" 
+                              Color="Color.Primary" 
+                              Size="Size.Large" 
+                              Href="/login"
+                              Class="cta-btn secondary">
+                        <MudIcon Icon="Icons.Material.Filled.Login" Class="mr-2" />
+                        Sign In
+                    </MudButton>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </MudContainer>
+</section>
+
+@code {
+    private List<ServiceDto>? featuredServices;
+    private List<BlogPostDto>? latestPosts;
+    private bool isLoadingServices = true;
+    private bool isLoadingBlog = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFeaturedServices();
+        await LoadLatestBlogPosts();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("initializeAnimations");
+        }
+    }
+
+    private async Task LoadFeaturedServices()
+    {
+        try
+        {
+            var request = new ServiceSearchRequest
+            {
+                IsAvailable = true,
+                PageSize = 6,
+                SortBy = "name",
+                SortOrder = "ASC"
+            };
+
+            var response = await ServiceService.GetServicesAsync(request);
+            if (response.Success)
+            {
+                featuredServices = response.Data;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading featured services: {ex.Message}");
+        }
+        finally
+        {
+            isLoadingServices = false;
+        }
+    }
+
+    private async Task LoadLatestBlogPosts()
+    {
+        try
+        {
+            var request = new BlogSearchRequest
+            {
+                IsPublished = true,
+                PageSize = 3,
+                SortBy = "publishedAt",
+                SortOrder = "DESC"
+            };
+
+            var response = await BlogService.GetBlogPostsAsync(request);
+            if (response.Success)
+            {
+                latestPosts = response.Data;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading latest blog posts: {ex.Message}");
+        }
+        finally
+        {
+            isLoadingBlog = false;
+        }
+    }
+
+    private void NavigateToService(int serviceId)
+    {
+        // Navigation logic for service details
+    }
+
+    private void NavigateToBlog(string slug)
+    {
+        // Navigation logic for blog post
+    }
+}

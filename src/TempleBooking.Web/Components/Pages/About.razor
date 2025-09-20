@@ -1,0 +1,235 @@
+@page "/about"
+
+<PageTitle>About Us - Temple Booking System</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <!-- Hero Section -->
+    <MudPaper Class="pa-8 mb-6 text-center" Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <MudText Typo="Typo.h3" Class="mb-4">About Our Temple</MudText>
+        <MudText Typo="Typo.h6" Class="mb-4">
+            A sacred place of worship, spirituality, and community service
+        </MudText>
+        <MudText Typo="Typo.body1" Style="max-width: 600px; margin: 0 auto;">
+            For over centuries, our temple has been a beacon of faith, tradition, and spiritual guidance, 
+            serving devotees from all walks of life with dedication and reverence.
+        </MudText>
+    </MudPaper>
+
+    <MudGrid>
+        <!-- Our Story -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6 h-100">
+                <MudText Typo="Typo.h5" Class="mb-4">Our Story</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    Founded in the early 18th century, our temple has been a cornerstone of spiritual life 
+                    in the community. What began as a small shrine has grown into a magnificent temple 
+                    complex that serves thousands of devotees daily.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    Our temple is dedicated to preserving ancient traditions while embracing modern 
+                    conveniences to better serve our community. Through the centuries, we have maintained 
+                    our commitment to spiritual guidance, cultural preservation, and community service.
+                </MudText>
+                <MudText Typo="Typo.body1">
+                    Today, we continue to be a place where people find peace, seek blessings, and 
+                    connect with their spiritual heritage in an atmosphere of devotion and tranquility.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Our Mission -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6 h-100">
+                <MudText Typo="Typo.h5" Class="mb-4">Our Mission</MudText>
+                <MudList>
+                    <MudListItem Icon="Icons.Material.Filled.FavoriteOutlined" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Spiritual Guidance:</strong> Provide a sacred space for worship, 
+                            meditation, and spiritual growth for all devotees.
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.Groups" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Community Service:</strong> Serve the community through various 
+                            charitable activities and social welfare programs.
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.School" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Cultural Preservation:</strong> Preserve and promote our rich 
+                            cultural heritage and traditional practices.
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.Healing" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Holistic Well-being:</strong> Promote physical, mental, and 
+                            spiritual well-being through various programs and services.
+                        </MudText>
+                    </MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Temple Features -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6">
+                <MudText Typo="Typo.h5" Class="mb-4 text-center">Temple Features</MudText>
+                <MudGrid>
+                    <MudItem xs="12" sm="6" md="3">
+                        <div class="text-center">
+                            <MudIcon Icon="Icons.Material.Filled.Temple" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Main Sanctum</MudText>
+                            <MudText Typo="Typo.body2">
+                                Beautiful main shrine with intricate architecture and divine atmosphere
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <div class="text-center">
+                            <MudIcon Icon="Icons.Material.Filled.EventSeat" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Prayer Hall</MudText>
+                            <MudText Typo="Typo.body2">
+                                Spacious hall for community prayers, bhajans, and spiritual gatherings
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <div class="text-center">
+                            <MudIcon Icon="Icons.Material.Filled.LocalDining" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Community Kitchen</MudText>
+                            <MudText Typo="Typo.body2">
+                                Serves free meals to devotees and supports community feeding programs
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <div class="text-center">
+                            <MudIcon Icon="Icons.Material.Filled.MenuBook" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Library</MudText>
+                            <MudText Typo="Typo.body2">
+                                Extensive collection of spiritual texts and religious literature
+                            </MudText>
+                        </div>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Temple Timings -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6 h-100">
+                <MudText Typo="Typo.h5" Class="mb-4">Temple Timings</MudText>
+                <MudSimpleTable>
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Timing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Morning Prayers</td>
+                            <td>5:00 AM - 8:00 AM</td>
+                        </tr>
+                        <tr>
+                            <td>General Darshan</td>
+                            <td>8:00 AM - 12:00 PM</td>
+                        </tr>
+                        <tr>
+                            <td>Afternoon Break</td>
+                            <td>12:00 PM - 4:00 PM</td>
+                        </tr>
+                        <tr>
+                            <td>Evening Prayers</td>
+                            <td>4:00 PM - 8:00 PM</td>
+                        </tr>
+                        <tr>
+                            <td>Special Services</td>
+                            <td>By Appointment</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+                <MudAlert Severity="Severity.Info" Class="mt-3">
+                    <strong>Note:</strong> Timings may vary during festivals and special occasions.
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Contact Information -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6 h-100">
+                <MudText Typo="Typo.h5" Class="mb-4">Visit Us</MudText>
+                <MudList>
+                    <MudListItem Icon="Icons.Material.Filled.LocationOn" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Address:</strong><br />
+                            123 Temple Street<br />
+                            Sacred City, State 12345
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.Phone" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Phone:</strong> +91 98765 43210
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.Email" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Email:</strong> info@templebooking.com
+                        </MudText>
+                    </MudListItem>
+                    <MudListItem Icon="Icons.Material.Filled.DirectionsCar" IconColor="Color.Primary">
+                        <MudText Typo="Typo.body1">
+                            <strong>Parking:</strong> Free parking available
+                        </MudText>
+                    </MudListItem>
+                </MudList>
+                
+                <MudDivider Class="my-4" />
+                
+                <MudText Typo="Typo.h6" Class="mb-3">Follow Us</MudText>
+                <div class="d-flex gap-2">
+                    <MudIconButton Icon="Icons.Custom.Brands.Facebook" Color="Color.Primary" />
+                    <MudIconButton Icon="Icons.Custom.Brands.Twitter" Color="Color.Primary" />
+                    <MudIconButton Icon="Icons.Custom.Brands.Instagram" Color="Color.Primary" />
+                    <MudIconButton Icon="Icons.Custom.Brands.YouTube" Color="Color.Primary" />
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Values -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6">
+                <MudText Typo="Typo.h5" Class="mb-4 text-center">Our Values</MudText>
+                <MudGrid>
+                    <MudItem xs="12" sm="6" md="4">
+                        <div class="text-center pa-4">
+                            <MudIcon Icon="Icons.Material.Filled.Favorite" Size="Size.Large" Color="Color.Error" Class="mb-3" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Devotion</MudText>
+                            <MudText Typo="Typo.body2">
+                                We foster deep spiritual connection and unwavering faith in our practices and service.
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <div class="text-center pa-4">
+                            <MudIcon Icon="Icons.Material.Filled.Handshake" Size="Size.Large" Color="Color.Success" Class="mb-3" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Service</MudText>
+                            <MudText Typo="Typo.body2">
+                                We are committed to selfless service to our community and all who seek spiritual guidance.
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <div class="text-center pa-4">
+                            <MudIcon Icon="Icons.Material.Filled.Balance" Size="Size.Large" Color="Color.Info" Class="mb-3" />
+                            <MudText Typo="Typo.h6" Class="mb-2">Harmony</MudText>
+                            <MudText Typo="Typo.body2">
+                                We promote peace, understanding, and unity among all people regardless of background.
+                            </MudText>
+                        </div>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

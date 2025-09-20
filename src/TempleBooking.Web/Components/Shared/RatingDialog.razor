@@ -1,0 +1,86 @@
+@using MudBlazor
+
+<MudDialog>
+    <DialogContent>
+        <div class="text-center mb-4">
+            <MudText Typo="Typo.h6" Class="mb-2">Rate Your Experience</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                How was your experience with @Booking?.ServiceName?
+            </MudText>
+        </div>
+
+        <div class="text-center mb-4">
+            <MudRating @bind-SelectedValue="rating" 
+                      MaxValue="5" 
+                      Size="Size.Large"
+                      Color="Color.Warning" />
+            <MudText Typo="Typo.body2" Class="mt-2">
+                @GetRatingText(rating)
+            </MudText>
+        </div>
+
+        <MudTextField @bind-Value="comment"
+                     Label="Comments (Optional)"
+                     Variant="Variant.Outlined"
+                     Lines="4"
+                     Placeholder="Share your thoughts about the service..."
+                     FullWidth="true" />
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">
+                @errorMessage
+            </MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" 
+                  Variant="Variant.Filled" 
+                  OnClick="Submit"
+                  Disabled="@(rating == 0)">
+            Submit Rating
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = null!;
+    [Parameter] public BookingDto? Booking { get; set; }
+
+    private int rating = 0;
+    private string comment = "";
+    private string errorMessage = "";
+
+    void Submit()
+    {
+        if (rating == 0)
+        {
+            errorMessage = "Please select a rating";
+            return;
+        }
+
+        var ratingRequest = new RateBookingRequestDto
+        {
+            Rating = rating,
+            Review = string.IsNullOrWhiteSpace(comment) ? null : comment
+        };
+
+        MudDialog.Close(DialogResult.Ok(ratingRequest));
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    private string GetRatingText(int rating)
+    {
+        return rating switch
+        {
+            1 => "Poor",
+            2 => "Fair", 
+            3 => "Good",
+            4 => "Very Good",
+            5 => "Excellent",
+            _ => "Select a rating"
+        };
+    }
+}

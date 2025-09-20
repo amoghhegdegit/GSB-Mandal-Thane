@@ -1,0 +1,520 @@
+@using MudBlazor
+
+<!-- Skeleton Loader -->
+@if (LoadingType == LoadingAnimationType.Skeleton)
+{
+    <div class="skeleton-container">
+        @for (int i = 0; i < SkeletonCount; i++)
+        {
+            <div class="skeleton-item">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line skeleton-title"></div>
+                    <div class="skeleton-line skeleton-subtitle"></div>
+                    <div class="skeleton-line skeleton-text"></div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Pulse Loader -->
+@if (LoadingType == LoadingAnimationType.Pulse)
+{
+    <div class="pulse-container">
+        <div class="pulse-circle pulse-1"></div>
+        <div class="pulse-circle pulse-2"></div>
+        <div class="pulse-circle pulse-3"></div>
+    </div>
+}
+
+<!-- Spinner Loader -->
+@if (LoadingType == LoadingAnimationType.Spinner)
+{
+    <div class="spinner-container">
+        <div class="modern-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+        </div>
+        @if (!string.IsNullOrEmpty(LoadingText))
+        {
+            <div class="loading-text">@LoadingText</div>
+        }
+    </div>
+}
+
+<!-- Dots Loader -->
+@if (LoadingType == LoadingAnimationType.Dots)
+{
+    <div class="dots-container">
+        <div class="dot dot-1"></div>
+        <div class="dot dot-2"></div>
+        <div class="dot dot-3"></div>
+        <div class="dot dot-4"></div>
+        <div class="dot dot-5"></div>
+    </div>
+}
+
+<!-- Wave Loader -->
+@if (LoadingType == LoadingAnimationType.Wave)
+{
+    <div class="wave-container">
+        <div class="wave-bar wave-1"></div>
+        <div class="wave-bar wave-2"></div>
+        <div class="wave-bar wave-3"></div>
+        <div class="wave-bar wave-4"></div>
+        <div class="wave-bar wave-5"></div>
+    </div>
+}
+
+<!-- Progress Bar -->
+@if (LoadingType == LoadingAnimationType.ProgressBar)
+{
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: @(Progress)%"></div>
+        </div>
+        @if (!string.IsNullOrEmpty(LoadingText))
+        {
+            <div class="progress-text">@LoadingText (@Progress%)</div>
+        }
+    </div>
+}
+
+<!-- Card Loading -->
+@if (LoadingType == LoadingAnimationType.CardLoading)
+{
+    <div class="card-loading-container">
+        @for (int i = 0; i < CardCount; i++)
+        {
+            <div class="loading-card">
+                <div class="card-image-skeleton"></div>
+                <div class="card-content-skeleton">
+                    <div class="skeleton-line card-title"></div>
+                    <div class="skeleton-line card-subtitle"></div>
+                    <div class="skeleton-line card-description"></div>
+                    <div class="card-actions-skeleton">
+                        <div class="skeleton-button"></div>
+                        <div class="skeleton-button"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Overlay Loader -->
+@if (LoadingType == LoadingAnimationType.Overlay && ShowOverlay)
+{
+    <div class="loading-overlay">
+        <div class="overlay-content">
+            <div class="overlay-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            @if (!string.IsNullOrEmpty(LoadingText))
+            {
+                <div class="overlay-text">@LoadingText</div>
+            }
+        </div>
+    </div>
+}
+
+<style>
+    /* Skeleton Loader Styles */
+    .skeleton-container {
+        padding: 20px;
+    }
+    
+    .skeleton-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding: 15px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+    }
+    
+    .skeleton-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    
+    .skeleton-content {
+        flex: 1;
+    }
+    
+    .skeleton-line {
+        height: 12px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 6px;
+        margin-bottom: 8px;
+    }
+    
+    .skeleton-title {
+        width: 70%;
+        height: 16px;
+    }
+    
+    .skeleton-subtitle {
+        width: 50%;
+        height: 14px;
+    }
+    
+    .skeleton-text {
+        width: 90%;
+    }
+    
+    /* Pulse Loader Styles */
+    .pulse-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+    
+    .pulse-circle {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #677ee4, #9c27b0);
+        margin: 0 5px;
+        animation: pulse 1.4s infinite ease-in-out;
+    }
+    
+    .pulse-2 {
+        animation-delay: -0.32s;
+    }
+    
+    .pulse-3 {
+        animation-delay: -0.16s;
+    }
+    
+    /* Spinner Loader Styles */
+    .spinner-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+    }
+    
+    .modern-spinner {
+        position: relative;
+        width: 60px;
+        height: 60px;
+    }
+    
+    .spinner-ring {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 3px solid transparent;
+        border-top: 3px solid #677ee4;
+        border-radius: 50%;
+        animation: spin 1.2s linear infinite;
+    }
+    
+    .spinner-ring:nth-child(2) {
+        animation-delay: -0.3s;
+        border-top-color: #9c27b0;
+    }
+    
+    .spinner-ring:nth-child(3) {
+        animation-delay: -0.6s;
+        border-top-color: #ff9800;
+    }
+    
+    .spinner-ring:nth-child(4) {
+        animation-delay: -0.9s;
+        border-top-color: #4caf50;
+    }
+    
+    .loading-text {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #666;
+        text-align: center;
+    }
+    
+    /* Dots Loader Styles */
+    .dots-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+    
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #677ee4, #9c27b0);
+        margin: 0 4px;
+        animation: dotBounce 1.4s infinite ease-in-out;
+    }
+    
+    .dot-2 { animation-delay: -0.32s; }
+    .dot-3 { animation-delay: -0.16s; }
+    .dot-4 { animation-delay: 0.16s; }
+    .dot-5 { animation-delay: 0.32s; }
+    
+    /* Wave Loader Styles */
+    .wave-container {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        height: 60px;
+        padding: 40px;
+    }
+    
+    .wave-bar {
+        width: 6px;
+        height: 20px;
+        background: linear-gradient(to top, #677ee4, #9c27b0);
+        margin: 0 2px;
+        border-radius: 3px;
+        animation: wave 1.2s infinite ease-in-out;
+    }
+    
+    .wave-2 { animation-delay: -0.9s; }
+    .wave-3 { animation-delay: -0.6s; }
+    .wave-4 { animation-delay: -0.3s; }
+    .wave-5 { animation-delay: 0s; }
+    
+    /* Progress Bar Styles */
+    .progress-container {
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #677ee4, #9c27b0);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: progressShine 2s infinite;
+    }
+    
+    .progress-text {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #666;
+    }
+    
+    /* Card Loading Styles */
+    .card-loading-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+    
+    .loading-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-image-skeleton {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+    }
+    
+    .card-content-skeleton {
+        padding: 20px;
+    }
+    
+    .card-title {
+        width: 80%;
+        height: 20px;
+        margin-bottom: 10px;
+    }
+    
+    .card-subtitle {
+        width: 60%;
+        height: 16px;
+        margin-bottom: 15px;
+    }
+    
+    .card-description {
+        width: 100%;
+        height: 12px;
+        margin-bottom: 20px;
+    }
+    
+    .card-actions-skeleton {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .skeleton-button {
+        width: 80px;
+        height: 36px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 6px;
+    }
+    
+    /* Overlay Loader Styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .overlay-content {
+        text-align: center;
+        color: white;
+    }
+    
+    .overlay-spinner {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        position: relative;
+    }
+    
+    .overlay-text {
+        font-size: 16px;
+        font-weight: 500;
+    }
+    
+    /* Dark Mode Styles */
+    .dark-mode .skeleton-item {
+        background: rgba(30, 30, 30, 0.8);
+    }
+    
+    .dark-mode .skeleton-avatar,
+    .dark-mode .skeleton-line,
+    .dark-mode .skeleton-button {
+        background: linear-gradient(90deg, #333 25%, #444 50%, #333 75%);
+        background-size: 200% 100%;
+    }
+    
+    .dark-mode .loading-card {
+        background: rgba(30, 30, 30, 0.8);
+    }
+    
+    .dark-mode .card-image-skeleton {
+        background: linear-gradient(90deg, #333 25%, #444 50%, #333 75%);
+        background-size: 200% 100%;
+    }
+    
+    .dark-mode .progress-bar {
+        background: #333;
+    }
+    
+    .dark-mode .loading-text,
+    .dark-mode .progress-text {
+        color: #ccc;
+    }
+    
+    /* Animations */
+    @@keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    
+    @@keyframes pulse {
+        0%, 80%, 100% { transform: scale(0); opacity: 1; }
+        40% { transform: scale(1); opacity: 0.5; }
+    }
+    
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @@keyframes dotBounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+    
+    @@keyframes wave {
+        0%, 40%, 100% { transform: scaleY(0.4); }
+        20% { transform: scaleY(1); }
+    }
+    
+    @@keyframes progressShine {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+</style>
+
+@code {
+    [Parameter] public LoadingAnimationType LoadingType { get; set; } = LoadingAnimationType.Spinner;
+    [Parameter] public string LoadingText { get; set; } = "";
+    [Parameter] public int SkeletonCount { get; set; } = 3;
+    [Parameter] public int CardCount { get; set; } = 6;
+    [Parameter] public int Progress { get; set; } = 0;
+    [Parameter] public bool ShowOverlay { get; set; } = false;
+    
+    public enum LoadingAnimationType
+    {
+        Skeleton,
+        Pulse,
+        Spinner,
+        Dots,
+        Wave,
+        ProgressBar,
+        CardLoading,
+        Overlay
+    }
+}

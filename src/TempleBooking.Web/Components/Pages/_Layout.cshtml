@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Http.Extensions
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temple Booking System</title>
+    <base href="~/" />
+    
+    <!-- MudBlazor CSS -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    
+    <!-- Custom CSS -->
+    <link href="css/site.css" rel="stylesheet" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Temple Booking System - Book religious services, events, and ceremonies online">
+    <meta name="keywords" content="temple, booking, religious services, ceremonies, events">
+    <meta name="author" content="Temple Booking System">
+    
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Temple Booking System">
+    <meta property="og:description" content="Book religious services, events, and ceremonies online">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="@Context.Request.GetDisplayUrl()">
+    
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Temple Booking System">
+    <meta name="twitter:description" content="Book religious services, events, and ceremonies online">
+</head>
+
+<body>
+    @RenderBody()
+
+    <div id="blazor-error-ui">
+        <environment include="Staging,Production">
+            An error has occurred. This application may no longer respond until reloaded.
+        </environment>
+        <environment include="Development">
+            An unhandled exception has occurred. See browser dev tools for details.
+        </environment>
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <!-- MudBlazor JS -->
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    
+    <!-- Blazor Server JS -->
+    <script src="_framework/blazor.server.js"></script>
+    
+    <!-- Custom JS (if needed) -->
+    <script src="js/site.js"></script>
+</body>
+</html>

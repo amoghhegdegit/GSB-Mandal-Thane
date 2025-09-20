@@ -1,0 +1,456 @@
+@using MudBlazor
+@inject IJSRuntime JSRuntime
+
+<MudCard Elevation="4" Class="pa-4 mb-4 modern-card search-card">
+    <MudCardContent>
+        <!-- Search Bar -->
+        <MudGrid AlignItems="Center" Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudTextField @bind-Value="SearchTerm"
+                              @onkeyup="OnSearchChanged"
+                              Label="Search services..."
+                              Variant="Variant.Outlined"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="Icons.Material.Filled.Search"
+                              Clearable="true"
+                              Class="search-field" />
+            </MudItem>
+            
+            <MudItem xs="12" md="3">
+                <MudSelect @bind-Value="SelectedCategory"
+                           @bind-Value:after="OnFilterChanged"
+                           Label="Category"
+                           Variant="Variant.Outlined"
+                           Clearable="true"
+                           Class="filter-select">
+                    @foreach (var category in Categories)
+                    {
+                        <MudSelectItem Value="@category">@category</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            
+            <MudItem xs="12" md="3">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           StartIcon="@(showAdvancedFilters ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                           OnClick="ToggleAdvancedFilters"
+                           FullWidth="true">
+                    Advanced Filters
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+        
+        <!-- Advanced Filters -->
+        <MudCollapse Expanded="showAdvancedFilters">
+            <div class="mt-4 pt-4" style="border-top: 1px solid #e0e0e0;">
+                <MudGrid Spacing="3">
+                    <!-- Price Range -->
+                    <MudItem xs="12" md="4">
+                        <MudText Typo="Typo.subtitle2" Class="mb-2">Price Range</MudText>
+                        <MudSlider @bind-Value="MinPrice"
+                                   @bind-Value:after="OnFilterChanged"
+                                   Min="0"
+                                   Max="10000"
+                                   Step="100"
+                                   Color="Color.Primary">
+                            ₹@MinPrice - ₹@MaxPrice
+                        </MudSlider>
+                    </MudItem>
+                    
+                    <!-- Duration -->
+                    <MudItem xs="12" md="4">
+                        <MudSelect @bind-Value="SelectedDuration"
+                                   @bind-Value:after="OnFilterChanged"
+                                   Label="Duration"
+                                   Variant="Variant.Outlined"
+                                   Clearable="true">
+                            <MudSelectItem Value="@("30 minutes")">30 minutes</MudSelectItem>
+                            <MudSelectItem Value="@("1 hour")">1 hour</MudSelectItem>
+                            <MudSelectItem Value="@("2 hours")">2 hours</MudSelectItem>
+                            <MudSelectItem Value="@("Half day")">Half day</MudSelectItem>
+                            <MudSelectItem Value="@("Full day")">Full day</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <!-- Availability -->
+                    <MudItem xs="12" md="4">
+                        <MudSelect @bind-Value="SelectedAvailability"
+                                   @bind-Value:after="OnFilterChanged"
+                                   Label="Availability"
+                                   Variant="Variant.Outlined"
+                                   Clearable="true">
+                            <MudSelectItem Value="@("Available Today")">Available Today</MudSelectItem>
+                            <MudSelectItem Value="@("Available This Week")">Available This Week</MudSelectItem>
+                            <MudSelectItem Value="@("Available This Month")">Available This Month</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <!-- Rating -->
+                    <MudItem xs="12" md="4">
+                        <MudText Typo="Typo.subtitle2" Class="mb-2">Minimum Rating</MudText>
+                        <MudRating @bind-SelectedValue="MinRating"
+                                   @bind-SelectedValue:after="OnFilterChanged"
+                                   MaxValue="5"
+                                   Color="Color.Warning" />
+                    </MudItem>
+                    
+                    <!-- Special Features -->
+                    <MudItem xs="12" md="8">
+                        <MudText Typo="Typo.subtitle2" Class="mb-2">Special Features</MudText>
+                        <MudChipSet MultiSelection="true"
+                                    Filter="true">
+                            @foreach (var feature in SpecialFeatures)
+                            {
+                                <MudChip Text="@feature" 
+                                         Value="@feature"
+                                         Color="@(SelectedFeatures.Contains(feature) ? Color.Primary : Color.Default)"
+                                         Variant="@(SelectedFeatures.Contains(feature) ? Variant.Filled : Variant.Outlined)"
+                                         OnClick="@(() => ToggleFeature(feature))">
+                                    @feature
+                                </MudChip>
+                            }
+                        </MudChipSet>
+                    </MudItem>
+                </MudGrid>
+                
+                <!-- Filter Actions -->
+                <div class="mt-4 d-flex justify-end gap-3">
+                    <MudButton Variant="Variant.Text"
+                               OnClick="ClearAllFilters"
+                               StartIcon="Icons.Material.Filled.Clear">
+                        Clear All
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick="ApplyFilters"
+                               StartIcon="Icons.Material.Filled.FilterList">
+                        Apply Filters (@GetActiveFilterCount())
+                    </MudButton>
+                </div>
+            </div>
+        </MudCollapse>
+        
+        <!-- Quick Filters -->
+        <div class="mt-3">
+            <MudText Typo="Typo.subtitle2" Class="mb-2">Quick Filters</MudText>
+            <MudChipSet>
+                <MudChip Text="Popular"
+                         OnClick="@(() => ApplyQuickFilter("Popular"))"
+                         Color="Color.Primary"
+                         Variant="Variant.Outlined">
+                    <MudIcon Icon="Icons.Material.Filled.TrendingUp" Size="Size.Small" Class="mr-1" />
+                    Popular
+                </MudChip>
+                <MudChip Text="New"
+                         OnClick="@(() => ApplyQuickFilter("New"))"
+                         Color="Color.Success"
+                         Variant="Variant.Outlined">
+                    <MudIcon Icon="Icons.Material.Filled.NewReleases" Size="Size.Small" Class="mr-1" />
+                    New
+                </MudChip>
+                <MudChip Text="Discounted"
+                         OnClick="@(() => ApplyQuickFilter("Discounted"))"
+                         Color="Color.Warning"
+                         Variant="Variant.Outlined">
+                    <MudIcon Icon="Icons.Material.Filled.LocalOffer" Size="Size.Small" Class="mr-1" />
+                    Discounted
+                </MudChip>
+                <MudChip Text="Premium"
+                         OnClick="@(() => ApplyQuickFilter("Premium"))"
+                         Color="Color.Secondary"
+                         Variant="Variant.Outlined">
+                    <MudIcon Icon="Icons.Material.Filled.Star" Size="Size.Small" Class="mr-1" />
+                    Premium
+                </MudChip>
+            </MudChipSet>
+        </div>
+        
+        <!-- Active Filters Display -->
+        @if (GetActiveFilters().Any())
+        {
+            <div class="mt-3">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Active Filters</MudText>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var filter in GetActiveFilters())
+                    {
+                        <MudChip Text="@filter.Label"
+                                 OnClose="() => RemoveFilter(filter.Key)"
+                                 Color="Color.Primary"
+                                 Size="Size.Small">
+                            @filter.Label
+                        </MudChip>
+                    }
+                </div>
+            </div>
+        }
+    </MudCardContent>
+</MudCard>
+
+<style>
+    .search-card {
+        background: linear-gradient(135deg, rgba(103, 126, 234, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(103, 126, 234, 0.1);
+    }
+    
+    .dark-mode .search-card {
+        background: linear-gradient(135deg, rgba(103, 126, 234, 0.1) 0%, rgba(30, 30, 30, 0.95) 100%);
+        border: 1px solid rgba(103, 126, 234, 0.2);
+    }
+    
+    .search-field .mud-input-root {
+        transition: all 0.3s ease;
+    }
+    
+    .search-field .mud-input-root:hover {
+        box-shadow: 0 4px 12px rgba(103, 126, 234, 0.15);
+    }
+    
+    .filter-select .mud-select {
+        transition: all 0.3s ease;
+    }
+    
+    .mud-chip {
+        transition: all 0.3s ease;
+    }
+    
+    .mud-chip:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+@code {
+    [Parameter] public EventCallback<SearchFilterModel> OnFiltersChanged { get; set; }
+    
+    private bool showAdvancedFilters = false;
+    private Timer? searchTimer;
+    
+    // Search and Filter Properties
+    private string searchTerm = "";
+    public string SearchTerm
+    {
+        get => searchTerm;
+        set
+        {
+            searchTerm = value;
+            StateHasChanged();
+        }
+    }
+    
+    public string? SelectedCategory { get; set; }
+    public string? SelectedDuration { get; set; }
+    public string? SelectedAvailability { get; set; }
+    public int MinPrice { get; set; } = 0;
+    public int MaxPrice { get; set; } = 10000;
+    public int MinRating { get; set; } = 0;
+    public HashSet<string> SelectedFeatures { get; set; } = new();
+    
+    // Data
+    private readonly List<string> Categories = new()
+    {
+        "Puja Services", "Wedding Ceremonies", "Festival Celebrations",
+        "Spiritual Counseling", "Meditation Sessions", "Religious Education"
+    };
+    
+    private readonly List<string> SpecialFeatures = new()
+    {
+        "Online Booking", "Home Service", "Group Discount", "Multilingual",
+        "Photography Included", "Catering Available", "Decoration Included"
+    };
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+    
+    private async Task OnSearchChanged()
+    {
+        // Debounce search to avoid too many API calls
+        searchTimer?.Dispose();
+        searchTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await OnFiltersChanged.InvokeAsync(new SearchFilterModel
+                {
+                    SearchTerm = SearchTerm,
+                    Category = SelectedCategory,
+                    Duration = SelectedDuration,
+                    Availability = SelectedAvailability,
+                    MinPrice = MinPrice,
+                    MaxPrice = MaxPrice,
+                    MinRating = MinRating,
+                    SpecialFeatures = SelectedFeatures.ToList()
+                });
+                StateHasChanged();
+            });
+        }, null, 500, Timeout.Infinite);
+    }
+    
+    private async Task OnFilterChanged()
+    {
+        var filterModel = new SearchFilterModel
+        {
+            SearchTerm = SearchTerm,
+            Category = SelectedCategory,
+            Duration = SelectedDuration,
+            Availability = SelectedAvailability,
+            MinPrice = MinPrice,
+            MaxPrice = MaxPrice,
+            MinRating = MinRating,
+            SpecialFeatures = SelectedFeatures.ToList()
+        };
+        
+        await OnFiltersChanged.InvokeAsync(filterModel);
+    }
+    
+    private void ToggleAdvancedFilters()
+    {
+        showAdvancedFilters = !showAdvancedFilters;
+    }
+    
+    private async Task ClearAllFilters()
+    {
+        SearchTerm = "";
+        SelectedCategory = null;
+        SelectedDuration = null;
+        SelectedAvailability = null;
+        MinPrice = 0;
+        MaxPrice = 10000;
+        MinRating = 0;
+        SelectedFeatures.Clear();
+        
+        await OnFilterChanged();
+    }
+    
+    private async Task ApplyFilters()
+    {
+        await OnFilterChanged();
+        showAdvancedFilters = false;
+    }
+    
+    private async Task ApplyQuickFilter(string filterType)
+    {
+        switch (filterType)
+        {
+            case "Popular":
+                MinRating = 4;
+                break;
+            case "New":
+                // Filter for services added in last 30 days
+                break;
+            case "Discounted":
+                // Filter for services with discounts
+                break;
+            case "Premium":
+                MinPrice = 5000;
+                break;
+        }
+        
+        await OnFilterChanged();
+    }
+    
+    private int GetActiveFilterCount()
+    {
+        int count = 0;
+        if (!string.IsNullOrEmpty(SearchTerm)) count++;
+        if (!string.IsNullOrEmpty(SelectedCategory)) count++;
+        if (!string.IsNullOrEmpty(SelectedDuration)) count++;
+        if (!string.IsNullOrEmpty(SelectedAvailability)) count++;
+        if (MinPrice > 0 || MaxPrice < 10000) count++;
+        if (MinRating > 0) count++;
+        if (SelectedFeatures.Any()) count++;
+        
+        return count;
+    }
+    
+    private List<(string Key, string Label)> GetActiveFilters()
+    {
+        var filters = new List<(string Key, string Label)>();
+        
+        if (!string.IsNullOrEmpty(SearchTerm))
+            filters.Add(("search", $"Search: {SearchTerm}"));
+        
+        if (!string.IsNullOrEmpty(SelectedCategory))
+            filters.Add(("category", $"Category: {SelectedCategory}"));
+        
+        if (!string.IsNullOrEmpty(SelectedDuration))
+            filters.Add(("duration", $"Duration: {SelectedDuration}"));
+        
+        if (!string.IsNullOrEmpty(SelectedAvailability))
+            filters.Add(("availability", $"Availability: {SelectedAvailability}"));
+        
+        if (MinPrice > 0 || MaxPrice < 10000)
+            filters.Add(("price", $"Price: ₹{MinPrice} - ₹{MaxPrice}"));
+        
+        if (MinRating > 0)
+            filters.Add(("rating", $"Rating: {MinRating}+ stars"));
+        
+        foreach (var feature in SelectedFeatures)
+            filters.Add(($"feature_{feature}", feature));
+        
+        return filters;
+    }
+    
+    private async Task RemoveFilter(string filterKey)
+    {
+        switch (filterKey)
+        {
+            case "search":
+                SearchTerm = "";
+                break;
+            case "category":
+                SelectedCategory = null;
+                break;
+            case "duration":
+                SelectedDuration = null;
+                break;
+            case "availability":
+                SelectedAvailability = null;
+                break;
+            case "price":
+                MinPrice = 0;
+                MaxPrice = 10000;
+                break;
+            case "rating":
+                MinRating = 0;
+                break;
+            default:
+                if (filterKey.StartsWith("feature_"))
+                {
+                    var feature = filterKey.Substring(8);
+                    SelectedFeatures.Remove(feature);
+                }
+                break;
+        }
+        
+        await OnFilterChanged();
+    }
+    
+    private async Task ToggleFeature(string feature)
+    {
+        if (SelectedFeatures.Contains(feature))
+        {
+            SelectedFeatures.Remove(feature);
+        }
+        else
+        {
+            SelectedFeatures.Add(feature);
+        }
+        await OnFilterChanged();
+    }
+    
+    public class SearchFilterModel
+    {
+        public string SearchTerm { get; set; } = "";
+        public string? Category { get; set; }
+        public string? Duration { get; set; }
+        public string? Availability { get; set; }
+        public int MinPrice { get; set; }
+        public int MaxPrice { get; set; }
+        public int MinRating { get; set; }
+        public List<string> SpecialFeatures { get; set; } = new();
+    }
+}
