@@ -1,0 +1,17 @@
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Infrastructure.deps.json
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Infrastructure.runtimeconfig.json
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Infrastructure.dll
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Infrastructure.pdb
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Core.dll
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\bin\Debug\net8.0\TempleBooking.Core.pdb
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.AssemblyInfo.cs
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBo.0C843C1D.Up2Date
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.dll
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\refint\TempleBooking.Infrastructure.dll
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.pdb
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\TempleBooking.Infrastructure.genruntimeconfig.cache
+C:\Users\Amogh\Downloads\New folder\src\TempleBooking.Infrastructure\obj\Debug\net8.0\ref\TempleBooking.Infrastructure.dll
